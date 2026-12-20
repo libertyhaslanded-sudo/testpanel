@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-47 control panel</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #e8ebee;
+    --surface: #f7f8f9;
+    --ink: #141a22;
+    --muted: #5b6776;
+    --line: #cdd3da;
+    --signal: #c8102e;
+    --field: #ffffff;
+    --on-ink: #f7f8f9;
+    --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a212b;
+      --surface: #222b37;
+      --ink: #e6e9ed;
+      --muted: #8e99a8;
+      --line: #364252;
+      --signal: #ff5a70;
+      --field: #1a212b;
+      --on-ink: #141a22;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: var(--font); font-size: 16px; line-height: 1.5;
+    color: var(--ink); background: var(--bg);
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  }
+  [hidden] { display: none !important; }
+  h1, h2 { font-stretch: 125%; font-weight: 700; letter-spacing: -0.01em; margin: 0; line-height: 1.1; }
+  p { margin: 0; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .barcode {
+    display: block; width: 9rem; height: 1.75rem; color: var(--ink);
+    background: repeating-linear-gradient(90deg,
+      currentColor 0 2px, transparent 2px 5px, currentColor 5px 6px, transparent 6px 11px,
+      currentColor 11px 14px, transparent 14px 16px, currentColor 16px 17px, transparent 17px 21px);
+  }
+  .barcode.small { width: 3.5rem; height: 1rem; }
+
+  /* ── Sign-in screen ── */
+  #login { max-width: 34rem; padding: 12vh 1.5rem 3rem; }
+  #login h1 { font-size: clamp(2.8rem, 12vw, 5rem); font-weight: 800; margin: 1.25rem 0 1rem; }
+  #login p.lead { color: var(--muted); max-width: 30rem; }
+  #login .actions { margin-top: 2rem; }
+  .notice {
+    margin-top: 1.5rem; padding: .75rem 1rem; border-left: 3px solid var(--signal);
+    background: var(--surface); font-size: .95rem;
+  }
+
+  /* ── App ── */
+  #app { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: .75rem; }
+  .brand strong { font-stretch: 125%; font-weight: 800; font-size: 1.2rem; }
+  .who { display: flex; align-items: center; gap: .75rem; color: var(--muted); font-size: .95rem; }
+  #status { color: var(--muted); padding: 1rem 0 0; font-size: .95rem; }
+
+  section { margin-top: 2.5rem; }
+  section h2 { font-size: 1.5rem; }
+  section > p.about { color: var(--muted); margin: .4rem 0 1.25rem; max-width: 38rem; }
+
+  form.add { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem; display: grid; gap: 1rem; }
+  label.lbl, .lbl { display: block; font-weight: 600; font-size: .95rem; margin-bottom: .35rem; }
+  input[type=text], textarea {
+    width: 100%; padding: .6rem .75rem; background: var(--field);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  input[type=text]:focus, textarea:focus { border-color: var(--ink); outline: none; box-shadow: 0 0 0 1px var(--ink); }
+  textarea { min-height: 5.5rem; resize: vertical; }
+  input[type=file] { width: 100%; font-size: .95rem; }
+  .hint { color: var(--muted); font-size: .88rem; margin-top: .35rem; }
+
+  .btn {
+    appearance: none; cursor: pointer; border: 1px solid var(--ink); background: transparent;
+    padding: .55rem 1rem; border-radius: 4px; font-weight: 600; line-height: 1.2;
+  }
+  .btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .btn.primary { background: var(--ink); color: var(--on-ink); }
+  .btn.primary:hover { background: color-mix(in srgb, var(--ink) 85%, var(--bg)); }
+  .btn.stop { border-color: var(--signal); color: var(--signal); }
+  .btn.stop:hover { background: color-mix(in srgb, var(--signal) 10%, transparent); }
+  .btn.quiet { border-color: var(--line); font-weight: 500; }
+  .btn[disabled] { opacity: .5; cursor: progress; }
+  .formfoot { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+
+  /* picker */
+  .picker { position: relative; }
+  .picker ul { list-style: none; margin: 2px 0 0; padding: 0; position: absolute; left: 0; right: 0; z-index: 5; background: var(--surface); border: 1px solid var(--ink); border-radius: 4px; max-height: 14rem; overflow: auto; }
+  .picker li button { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; border: 0; background: transparent; padding: .5rem .75rem; cursor: pointer; }
+  .picker li button:hover, .picker li button:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .picker .picked { margin-top: .4rem; font-size: .9rem; color: var(--muted); }
+
+  /* emoji / image switch */
+  .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .switch label { position: relative; padding: .4rem .9rem; cursor: pointer; font-weight: 500; font-size: .95rem; }
+  .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .switch input:checked + span { font-weight: 700; }
+  .switch label:has(input:checked) { background: var(--ink); color: var(--on-ink); }
+  .switch label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .preview { width: 3rem; height: 3rem; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; background: var(--field); margin-top: .6rem; }
+
+  /* lists */
+  ul.rows { list-style: none; margin: 1.25rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+  ul.rows > li { display: flex; align-items: center; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--line); }
+  .avatar { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--line); flex: none; object-fit: cover; }
+  .grow { flex: 1; min-width: 0; }
+  .name { font-weight: 600; overflow-wrap: anywhere; }
+  .sub { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+  .reply-text { color: var(--muted); font-size: .92rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .emoji-cell { font-size: 1.6rem; line-height: 1; flex: none; min-width: 2rem; text-align: center; }
+  .emoji-cell img { width: 2rem; height: 2rem; object-fit: contain; display: block; }
+  .tag { font-size: .8rem; border: 1px solid var(--line); border-radius: 999px; padding: .1rem .6rem; color: var(--muted); white-space: nowrap; }
+  .empty { padding: 1.1rem 0; color: var(--muted); border-bottom: 1px solid var(--line); }
+
+  #toasts { position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom, 0)); transform: translateX(-50%); display: grid; gap: .5rem; z-index: 20; width: min(92vw, 28rem); }
+  .toast { background: var(--ink); color: var(--on-ink); padding: .7rem 1rem; border-radius: 4px; font-size: .95rem; }
+  .toast.error { background: var(--signal); color: #fff; }
+
+  @media (max-width: 34rem) {
+    ul.rows > li { flex-wrap: wrap; }
+    ul.rows > li .btn { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sign-in screen -->
+<main id="login" hidden>
+  <span class="barcode" aria-hidden="true"></span>
+  <h1>Agent-47</h1>
+  <p class="lead">Control panel for your Discord bot. Sign in with the Discord account that owns it.</p>
+  <div class="actions"><button class="btn primary" id="signin" type="button">Sign in with Discord</button></div>
+  <p class="notice" id="login-msg" role="alert" hidden></p>
+</main>
+
+<!-- Dashboard -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand"><span class="barcode small" aria-hidden="true"></span><strong>Agent-47</strong></div>
+    <div class="who"><span id="me"></span><button class="btn quiet" id="signout" type="button">Sign out</button></div>
+  </header>
+  <p id="status"></p>
+
+  <section aria-labelledby="h-react">
+    <h2 id="h-react">Auto-react</h2>
+    <p class="about">Reacts to every message a user sends. Choose an image and the bot makes a temporary emoji from it, then deletes that emoji when you stop.</p>
+
+    <form class="add" id="f-react" autocomplete="off">
+      <div class="picker" id="p-react">
+        <label class="lbl" for="react-user">User</label>
+        <input type="text" id="react-user" placeholder="Search by name or paste a user ID" role="combobox" aria-expanded="false" aria-controls="react-list">
+        <ul id="react-list" role="listbox" hidden></ul>
+        <p class="picked" hidden></p>
+      </div>
+      <div>
+        <span class="lbl" id="lbl-mode">Reaction</span>
+        <div class="switch" role="radiogroup" aria-labelledby="lbl-mode">
+          <label><input type="radio" name="mode" value="emoji" checked><span>Emoji</span></label>
+          <label><input type="radio" name="mode" value="image"><span>Image</span></label>
+        </div>
+      </div>
+      <div id="mode-emoji">
+        <label class="lbl" for="react-emoji">Emoji</label>
+        <input type="text" id="react-emoji" placeholder="😀 or a custom emoji like &lt;:name:123&gt;">
+      </div>
+      <div id="mode-image" hidden>
+        <label class="lbl" for="react-image">Image</label>
+        <input type="file" id="react-image" accept="image/png,image/jpeg,image/gif,image/webp">
+        <p class="hint">PNG, JPG, GIF or WebP up to 8 MB. Large images are shrunk to fit Discord's emoji limit.</p>
+        <img class="preview" id="react-preview" alt="Preview of the chosen image" hidden>
+      </div>
+      <div class="formfoot"><button class="btn primary" type="submit">Start auto-react</button></div>
+    </form>
+
+    <ul class="rows" id="react-rows"></ul>
+  </section>
+
+  <section aria-labelledby="h-reply">
+    <h2 id="h-reply">Auto-reply</h2>
+    <p class="about">Sends a message in the channel every time a user talks.</p>
+
+    <form class="add" id="f-reply" autocomplete="off">
+      <div class="picker" id="p-reply">
+        <label class="lbl" for="reply-user">User</label>
+        <input type="text" id="reply-user" placeholder="Search by name or paste a user ID" role="combobox" aria-expanded="false" aria-controls="reply-list">
+        <ul id="reply-list" role="listbox" hidden></ul>
+        <p class="picked" hidden></p>
+      </div>
+      <div>
+        <label class="lbl" for="reply-text">Message</label>
+        <textarea id="reply-text" maxlength="2000" placeholder="What the bot should say"></textarea>
+      </div>
+      <div class="formfoot"><button class="btn primary" type="submit">Start auto-reply</button></div>
+    </form>
+
+    <ul class="rows" id="reply-rows"></ul>
+  </section>
+</div>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   SET THIS: the https address of your tunnel (no trailing slash).
+   It must match DASH_PUBLIC_URL in the bot's .env.
+   ───────────────────────────────────────────────────────────── */
+const API_BASE = "https://arrive-feel-hypnotist.ngrok-free.dev";
+
+const TOKEN_KEY = "agent47.dashboard.token";
+const $ = (s, r = document) => r.querySelector(s);
+let token = "";
+let timer = null;
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const kid of kids) n.append(kid);
+  return n;
+}
+const cdn = (u) => (typeof u === "string" && u.startsWith("https://cdn.discordapp.com/")) ? u : "";
+
+function toast(msg, isError = false) {
+  const t = el("div", { class: "toast" + (isError ? " error" : ""), text: msg });
+  $("#toasts").append(t);
+  setTimeout(() => t.remove(), isError ? 6000 : 3000);
+}
+
+function store(t) { try { localStorage.setItem(TOKEN_KEY, t); } catch {} }
+function load() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; } }
+function wipe() { try { localStorage.removeItem(TOKEN_KEY); } catch {} }
+
+const ERRORS = {
+  denied: "Discord sign-in was cancelled.",
+  not_authorized: "That Discord account is not an owner of this bot.",
+  bad_state: "The sign-in expired. Try again.",
+  no_code: "Discord did not send a sign-in code. Try again.",
+  token_exchange: "Discord did not accept the sign-in. Check the client secret and the redirect URL in the bot's setup."
+};
+
+function showLogin(msg) {
+  clearInterval(timer);
+  $("#app").hidden = true;
+  $("#login").hidden = false;
+  const box = $("#login-msg");
+  if (API_BASE.includes("YOUR-TUNNEL-DOMAIN")) msg = "Set API_BASE at the top of this page's script to your tunnel address first.";
+  box.hidden = !msg;
+  box.textContent = msg || "";
+}
+function signOut(msg) { token = ""; wipe(); showLogin(msg); }
+
+async function api(path, opts = {}) {
+  const headers = { "Authorization": "Bearer " + token, "ngrok-skip-browser-warning": "1", ...(opts.headers || {}) };
+  let res;
+  try { res = await fetch(API_BASE + path, { ...opts, headers }); }
+  catch { throw new Error("Cannot reach the bot. Check that it is running and the tunnel is up."); }
+  if (res.status === 401) { signOut("Your session ended. Sign in again."); throw new Error("Signed out."); }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || "Request failed (" + res.status + ").");
+  return body;
+}
+const postJSON = (path, data) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+
+function fmtUp(s) {
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  if (d) return d + "d " + h + "h";
+  if (h) return h + "h " + m + "m";
+  if (m) return m + "m";
+  return s + "s";
+}
+
+/* ── user picker ── */
+function picker(root, userInput) {
+  const input = $("input", root), list = $("ul", root), picked = $(".picked", root);
+  let chosen = null, t = null;
+
+  function choose(u) {
+    chosen = u;
+    list.hidden = true; input.setAttribute("aria-expanded", "false");
+    picked.hidden = false; picked.textContent = "Selected: " + u.name + " (" + u.id + ")";
+    input.value = u.name;
+  }
+  function showResults(users) {
+    list.replaceChildren();
+    if (!users.length) { list.hidden = true; input.setAttribute("aria-expanded", "false"); return; }
+    for (const u of users) {
+      const img = el("img", { class: "avatar", alt: "", src: cdn(u.avatar) });
+      if (!cdn(u.avatar)) img.removeAttribute("src");
+      const b = el("button", { type: "button", role: "option", onclick: () => choose(u) },
+        img, el("span", {}, el("span", { class: "name", text: u.name }), el("span", { class: "sub", text: "  " + u.id })));
+      list.append(el("li", {}, b));
+    }
+    list.hidden = false; input.setAttribute("aria-expanded", "true");
+  }
+  input.addEventListener("input", () => {
+    chosen = null; picked.hidden = true;
+    const v = input.value.trim();
+    if (/^\d{15,22}$/.test(v)) { chosen = { id: v, name: v }; picked.hidden = false; picked.textContent = "Using user ID " + v; }
+    clearTimeout(t);
+    if (v.length < 2) { list.hidden = true; return; }
+    t = setTimeout(async () => {
+      try { showResults(await api("/api/members?q=" + encodeURIComponent(v))); } catch {}
+    }, 250);
+  });
+  input.addEventListener("keydown", (e) => { if (e.key === "Escape") list.hidden = true; });
+  document.addEventListener("click", (e) => { if (!root.contains(e.target)) list.hidden = true; });
+  return {
+    get: () => chosen,
+    clear: () => { chosen = null; input.value = ""; picked.hidden = true; list.hidden = true; }
+  };
+}
+
+/* ── rendering ── */
+function userCell(u) {
+  const img = el("img", { class: "avatar", alt: "" });
+  if (cdn(u.avatar)) img.src = cdn(u.avatar);
+  return [img, el("div", { class: "grow" }, el("div", { class: "name", text: u.name }), el("div", { class: "sub", text: u.id }))];
+}
+
+function render(state) {
+  $("#me").textContent = "Signed in as " + state.me.name;
+  const b = state.bot;
+  $("#status").textContent = "Connected as " + b.name + ". " + b.guilds + " server" + (b.guilds === 1 ? "" : "s") +
+    (b.latency_ms != null ? ", " + b.latency_ms + " ms latency" : "") + ", up " + fmtUp(b.uptime_s) + ".";
+
+  const rr = $("#react-rows"); rr.replaceChildren();
+  if (!state.autoreact.length) rr.append(el("li", { class: "empty", text: "Nobody is being auto-reacted to. Choose a user above to start." }));
+  for (const u of state.autoreact) {
+    const e = u.emoji;
+    const cell = el("div", { class: "emoji-cell", "aria-label": "Reaction" });
+    if (e.custom && cdn(e.url)) cell.append(el("img", { src: cdn(e.url), alt: "Custom emoji" }));
+    else cell.textContent = e.text;
+    const row = el("li", {}, ...userCell(u), cell);
+    if (u.temp) row.append(el("span", { class: "tag", text: "Temporary image emoji" }));
+    row.append(el("button", { class: "btn stop", type: "button", onclick: (ev) => stopReact(u, ev.currentTarget) , text: "Stop" }));
+    rr.append(row);
+  }
+
+  const lr = $("#reply-rows"); lr.replaceChildren();
+  if (!state.autoreply.length) lr.append(el("li", { class: "empty", text: "Nobody is being auto-replied to. Choose a user above to start." }));
+  for (const u of state.autoreply) {
+    const cells = userCell(u);
+    cells[1].append(el("div", { class: "reply-text", text: u.reply }));
+    lr.append(el("li", {}, ...cells,
+      el("button", { class: "btn stop", type: "button", onclick: (ev) => stopReply(u, ev.currentTarget), text: "Stop" })));
+  }
+}
+
+async function refresh() { render(await api("/api/state")); }
+
+async function stopReact(u, btn) {
+  btn.disabled = true;
+  try {
+    const r = await api("/api/autoreact/" + encodeURIComponent(u.id), { method: "DELETE" });
+    toast(r.temp_emoji_deleted === false ? "Auto-react stopped. The temporary emoji could not be deleted and will be retried." : "Auto-react stopped.", r.temp_emoji_deleted === false);
+    await refresh();
+  } catch (e) { toast(e.message, true); btn.disabled = false; }
+}
+async function stopReply(u, btn) {
+  btn.disabled = true;
+  try {
+    await api("/api/autoreply/" + encodeURIComponent(u.id), { method: "DELETE" });
+    toast("Auto-reply stopped.");
+    await refresh();
+  } catch (e) { toast(e.message, true); btn.disabled = false; }
+}
+
+/* ── forms ── */
+function setupForms() {
+  const reactPick = picker($("#p-react")), replyPick = picker($("#p-reply"));
+
+  const modeRadios = document.querySelectorAll('input[name="mode"]');
+  const syncMode = () => {
+    const m = document.querySelector('input[name="mode"]:checked').value;
+    $("#mode-emoji").hidden = m !== "emoji";
+    $("#mode-image").hidden = m !== "image";
+  };
+  modeRadios.forEach((r) => r.addEventListener("change", syncMode));
+
+  $("#react-image").addEventListener("change", (e) => {
+    const f = e.target.files[0], pv = $("#react-preview");
+    if (pv.src.startsWith("blob:")) URL.revokeObjectURL(pv.src);
+    if (f) { pv.src = URL.createObjectURL(f); pv.hidden = false; } else { pv.hidden = true; }
+  });
+
+  $("#f-react").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const u = reactPick.get();
+    if (!u) return toast("Choose a user first.", true);
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    const btn = $("button[type=submit]", e.target); btn.disabled = true;
+    try {
+      if (mode === "image") {
+        const f = $("#react-image").files[0];
+        if (!f) throw new Error("Choose an image first.");
+        if (f.size > 8 * 1024 * 1024) throw new Error("Image is too large (8 MB max).");
+        const fd = new FormData(); fd.append("user_id", u.id); fd.append("image", f);
+        await api("/api/autoreact", { method: "POST", body: fd });
+      } else {
+        const emoji = $("#react-emoji").value.trim();
+        if (!emoji) throw new Error("Enter an emoji first.");
+        await postJSON("/api/autoreact", { user_id: u.id, emoji });
+      }
+      toast("Auto-react started.");
+      reactPick.clear(); $("#react-emoji").value = ""; $("#react-image").value = ""; $("#react-preview").hidden = true;
+      await refresh();
+    } catch (err) { toast(err.message, true); }
+    btn.disabled = false;
+  });
+
+  $("#f-reply").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const u = replyPick.get();
+    if (!u) return toast("Choose a user first.", true);
+    const reply = $("#reply-text").value.trim();
+    if (!reply) return toast("Enter the message to reply with.", true);
+    const btn = $("button[type=submit]", e.target); btn.disabled = true;
+    try {
+      await postJSON("/api/autoreply", { user_id: u.id, reply });
+      toast("Auto-reply started.");
+      replyPick.clear(); $("#reply-text").value = "";
+      await refresh();
+    } catch (err) { toast(err.message, true); }
+    btn.disabled = false;
+  });
+}
+
+/* ── start ── */
+async function init() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  let loginError = h.get("error") ? (ERRORS[h.get("error")] || "Sign-in failed.") : "";
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  token = h.get("token") || load();
+  if (h.get("token")) store(token);
+
+  $("#signin").addEventListener("click", () => { location.href = API_BASE + "/auth/login"; });
+  $("#signout").addEventListener("click", () => signOut(""));
+  setupForms();
+
+  if (!token) return showLogin(loginError);
+  try {
+    await refresh();
+    $("#login").hidden = true; $("#app").hidden = false;
+    timer = setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, 30000);
+  } catch (e) {
+    if (token) showLogin(e.message);   // a 401 already signed out and showed its own message
+  }
+}
+init();
+</script>
+</body>
+</html>
