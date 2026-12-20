@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent-47 control panel</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Agent-47: black suit, white shirt, red tie. */
+  :root {
+    --bg: #ebe9e5; --surface: #f7f6f3; --raised: #ffffff;
+    --ink: #101114; --muted: #686a71; --line: #d3d0ca;
+    --signal: #b3121c; --on-signal: #ffffff; --on-ink: #f7f6f3;
+    --ok: #1f7a46; --warn: #9a6200; --cmd: #2f5fb3; --jarvis: #6a3fa8;
+    --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1013; --surface: #17181c; --raised: #1e2025;
+    --ink: #ecebe7; --muted: #8c8e96; --line: #2a2c33;
+    --signal: #e23a46; --on-signal: #ffffff; --on-ink: #101114;
+    --ok: #5bd08a; --warn: #e3b04b; --cmd: #7aa2f0; --jarvis: #b48cf0;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1013; --surface: #17181c; --raised: #1e2025;
+      --ink: #ecebe7; --muted: #8c8e96; --line: #2a2c33;
+      --signal: #e23a46; --on-signal: #ffffff; --on-ink: #101114;
+      --ok: #5bd08a; --warn: #e3b04b; --cmd: #7aa2f0; --jarvis: #b48cf0;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; min-height: 100vh; font: 16px/1.5 var(--font); color: var(--ink); background: var(--bg); }
+  [hidden] { display: none !important; }
+  h1, h2, h3 { font-stretch: 125%; margin: 0; line-height: 1.15; letter-spacing: -0.01em; }
+  h1 { font-size: 1.9rem; font-weight: 800; }
+  h2 { font-size: 1.2rem; font-weight: 700; }
+  h3 { font-size: 1rem; font-weight: 700; }
+  p { margin: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .muted { color: var(--muted); }
+  .small { font-size: .88rem; }
+  .mono { font-family: var(--mono); }
+
+  .barcode { display: block; width: 9rem; height: 1.75rem; color: var(--ink);
+    background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px, currentColor 5px 6px, transparent 6px 11px,
+      currentColor 11px 14px, transparent 14px 16px, currentColor 16px 17px, transparent 17px 21px); }
+  .barcode.small { width: 3rem; height: 1rem; }
+
+  /* ── Sign-in ── */
+  #login { max-width: 34rem; padding: 12vh 1.5rem 3rem; }
+  #login h1 { font-size: clamp(2.8rem, 12vw, 5rem); font-weight: 800; margin: 1.25rem 0 1rem; }
+  .notice { margin-top: 1.25rem; padding: .75rem 1rem; border-left: 3px solid var(--signal); background: var(--surface); font-size: .95rem; }
+
+  /* ── Shell ── */
+  #shell { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); min-height: 100vh; }
+  aside { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 1.25rem; padding: 1.25rem 1rem; border-right: 1px solid var(--line); background: var(--surface); }
+  .brand { display: flex; align-items: center; gap: .7rem; padding: 0 .5rem; }
+  .brand strong { font-stretch: 125%; font-weight: 800; font-size: 1.15rem; }
+  nav { display: flex; flex-direction: column; gap: 2px; }
+  nav button { display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left; padding: .6rem .75rem; border: 0; border-left: 3px solid transparent; border-radius: 0 6px 6px 0; background: transparent; cursor: pointer; color: var(--muted); font-weight: 500; }
+  nav button svg { width: 1.2rem; height: 1.2rem; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  nav button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  nav button[aria-current="page"] { color: var(--ink); font-weight: 700; border-left-color: var(--signal); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .side-foot { margin-top: auto; display: grid; gap: .6rem; padding: 0 .5rem; font-size: .9rem; }
+  .side-foot .who { display: grid; gap: 0; }
+  .side-foot .row { display: flex; gap: .5rem; }
+  main { padding: 2rem clamp(1rem, 4vw, 3rem) 5rem; max-width: 66rem; width: 100%; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+  .head p { color: var(--muted); margin-top: .35rem; max-width: 40rem; }
+  .sec { margin-top: 2.25rem; }
+  .sec > header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .sec > p.about { color: var(--muted); margin: .35rem 0 1rem; max-width: 40rem; font-size: .95rem; }
+
+  /* ── Controls ── */
+  .btn { appearance: none; cursor: pointer; border: 1px solid var(--ink); background: transparent; padding: .5rem .95rem; border-radius: 5px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+  .btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .btn.primary { background: var(--ink); color: var(--on-ink); }
+  .btn.primary:hover { background: color-mix(in srgb, var(--ink) 85%, var(--bg)); }
+  .btn.danger { border-color: var(--signal); color: var(--signal); }
+  .btn.danger:hover { background: color-mix(in srgb, var(--signal) 10%, transparent); }
+  .btn.danger.solid { background: var(--signal); color: var(--on-signal); }
+  .btn.quiet { border-color: var(--line); font-weight: 500; }
+  .btn.sm { padding: .3rem .65rem; font-size: .88rem; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  input[type=text], input[type=search], select, textarea { width: 100%; padding: .55rem .7rem; background: var(--raised); border: 1px solid var(--line); border-radius: 5px; }
+  input:focus, select:focus, textarea:focus { border-color: var(--ink); outline: none; box-shadow: 0 0 0 1px var(--ink); }
+  textarea { min-height: 6rem; resize: vertical; }
+  .lbl { display: block; font-weight: 600; font-size: .92rem; margin-bottom: .3rem; }
+  .hint { color: var(--muted); font-size: .86rem; margin-top: .3rem; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.15rem; display: grid; gap: .9rem; }
+  .actions { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+
+  /* Smooth switch */
+  .sw { position: relative; display: inline-block; width: 2.9rem; height: 1.65rem; flex: none; }
+  .sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+  .sw .track { position: absolute; inset: 0; border-radius: 999px; background: color-mix(in srgb, var(--ink) 22%, var(--bg)); transition: background .22s ease, box-shadow .22s ease; }
+  .sw .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: calc(1.65rem - 6px); height: calc(1.65rem - 6px); border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .26s cubic-bezier(.3,1.35,.5,1); }
+  .sw input:checked + .track { background: var(--ink); }
+  .sw.danger input:checked + .track { background: var(--signal); }
+  .sw input:checked + .track::after { transform: translateX(1.25rem); }
+  .sw input:active + .track::after { width: calc(1.65rem - 2px); }
+  .sw input:checked:active + .track::after { transform: translateX(1.05rem); }
+  .sw input:focus-visible + .track { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--signal); }
+  .sw input:disabled { cursor: not-allowed; }
+  .sw input:disabled + .track { opacity: .5; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sw input:checked + .track { background: #d9d8d3; } }
+  :root[data-theme="dark"] .sw input:checked + .track { background: #d9d8d3; }
+  :root[data-theme="dark"] .sw.danger input:checked + .track { background: var(--signal); }
+  :root[data-theme="dark"] .sw:not(.danger) input:checked + .track::after { background: #101114; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sw:not(.danger) input:checked + .track::after { background: #101114; } }
+  @media (prefers-reduced-motion: reduce) { .sw .track, .sw .track::after { transition: none; } }
+
+  .setting { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; padding: .95rem 0; border-bottom: 1px solid var(--line); }
+  .setting .t { min-width: 0; }
+  .setting .t b { font-weight: 600; display: block; }
+  .setting .t span { color: var(--muted); font-size: .9rem; }
+  .group-title { margin: 1.5rem 0 0; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding-bottom: .4rem; border-bottom: 1px solid var(--ink); }
+
+  /* Lists */
+  ul.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  ul.rows > li { display: flex; align-items: center; gap: .9rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .avatar { width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--line); flex: none; object-fit: cover; }
+  .avatar.sq { border-radius: 8px; }
+  .grow { flex: 1; min-width: 0; }
+  .name { font-weight: 600; overflow-wrap: anywhere; }
+  .sub { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+  .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; color: var(--muted); font-size: .92rem; }
+  .emoji-cell { font-size: 1.5rem; line-height: 1; flex: none; min-width: 2rem; text-align: center; }
+  .emoji-cell img { width: 2rem; height: 2rem; object-fit: contain; display: block; }
+  .tag { font-size: .78rem; border: 1px solid var(--line); border-radius: 999px; padding: .08rem .6rem; color: var(--muted); white-space: nowrap; }
+  .tag.red { border-color: var(--signal); color: var(--signal); }
+  .empty { padding: 1rem 0; color: var(--muted); border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); }
+
+  /* Picker + segmented */
+  .picker { position: relative; }
+  .picker ul { list-style: none; margin: 2px 0 0; padding: 0; position: absolute; left: 0; right: 0; z-index: 8; background: var(--raised); border: 1px solid var(--ink); border-radius: 5px; max-height: 14rem; overflow: auto; }
+  .picker li button { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; border: 0; background: transparent; padding: .5rem .7rem; cursor: pointer; }
+  .picker li button:hover, .picker li button:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .picker .picked { margin-top: .35rem; font-size: .88rem; color: var(--muted); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: var(--raised); flex-wrap: wrap; }
+  .seg button, .seg label { position: relative; border: 0; background: transparent; padding: .4rem .85rem; cursor: pointer; font-weight: 500; font-size: .92rem; }
+  .seg button[aria-pressed="true"], .seg label:has(input:checked) { background: var(--ink); color: var(--on-ink); font-weight: 600; }
+  .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .preview { width: 3rem; height: 3rem; object-fit: contain; border: 1px solid var(--line); border-radius: 5px; background: var(--raised); }
+
+  /* Overview */
+  .alert { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; border-left: 4px solid var(--signal); background: var(--surface); padding: .85rem 1rem; margin-bottom: 1rem; }
+  .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 2rem; margin: .75rem 0 0; }
+  .specs div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+  .specs dt { color: var(--muted); } .specs dd { margin: 0; font-weight: 600; text-align: right; }
+  .sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem; }
+  .spark b { display: block; font-weight: 600; font-size: .92rem; }
+  .spark .val { font-stretch: 125%; font-weight: 700; font-size: 1.3rem; }
+  .spark svg { width: 100%; height: 3.2rem; display: block; margin-top: .25rem; color: var(--ink); }
+  .live { display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; color: var(--muted); }
+  .live i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--signal); }
+  .live.on i { animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .live.on i { animation: none; } }
+
+  /* Console */
+  .toolbar { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-bottom: .75rem; }
+  .toolbar input[type=search] { width: 14rem; }
+  .chips { display: flex; gap: .35rem; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); background: var(--raised); border-radius: 999px; padding: .2rem .7rem; font-size: .82rem; cursor: pointer; color: var(--muted); }
+  .chip[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+  #log { height: min(62vh, 40rem); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .5rem 0; font: 400 .82rem/1.55 var(--mono); }
+  #log .ln { display: grid; grid-template-columns: 5.2rem 4.2rem 1fr; gap: .6rem; padding: 0 .8rem; }
+  #log .ln:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  #log .ts { color: var(--muted); } #log .kd { font-weight: 500; } #log .ms { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .k-ok .kd { color: var(--ok); } .k-warn .kd, .k-warn .ms { color: var(--warn); } .k-error .kd, .k-error .ms { color: var(--signal); }
+  .k-cmd .kd { color: var(--cmd); } .k-jarvis .kd { color: var(--jarvis); } .k-debug { opacity: .6; } .k-stderr .kd, .k-stderr .ms { color: var(--signal); opacity: .85; }
+
+  /* Change log */
+  .entry { padding: .8rem 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 9.5rem 1fr; gap: .25rem 1rem; }
+  .entry .when { color: var(--muted); font-size: .85rem; }
+  .entry .what { overflow-wrap: anywhere; }
+  .entry .meta { color: var(--muted); font-size: .85rem; margin-top: .15rem; }
+  .entry .diff { font-family: var(--mono); font-size: .82rem; margin-top: .25rem; color: var(--muted); }
+  .entry details { margin-top: .3rem; font-size: .88rem; color: var(--muted); } .entry summary { cursor: pointer; }
+  @media (max-width: 40rem) { .entry { grid-template-columns: 1fr; } }
+
+  dialog { border: 1px solid var(--ink); border-radius: 8px; background: var(--raised); color: var(--ink); padding: 1.4rem; max-width: 26rem; width: calc(100vw - 2rem); }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
+  dialog h3 { margin-bottom: .5rem; } dialog p { color: var(--muted); margin-bottom: 1.2rem; }
+  dialog .actions { justify-content: flex-end; }
+
+  #toasts { position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom, 0)); transform: translateX(-50%); display: grid; gap: .5rem; z-index: 40; width: min(92vw, 28rem); pointer-events: none; }
+  .toast { background: var(--ink); color: var(--on-ink); padding: .7rem 1rem; border-radius: 5px; font-size: .95rem; }
+  .toast.error { background: var(--signal); color: var(--on-signal); }
+
+  /* ── Small screens: tab strip on top ── */
+  @media (max-width: 52rem) {
+    #shell { grid-template-columns: 1fr; }
+    aside { position: sticky; top: 0; z-index: 20; height: auto; flex-direction: row; align-items: center; gap: .5rem; padding: .6rem .75rem; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+    .brand strong { display: none; } .brand { padding: 0; }
+    nav { flex-direction: row; gap: 2px; }
+    nav button { width: auto; padding: .5rem .7rem; border-left: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; white-space: nowrap; }
+    nav button span { display: none; }
+    nav button[aria-current="page"] span { display: inline; }
+    nav button[aria-current="page"] { border-left: 0; border-bottom-color: var(--signal); }
+    .side-foot { margin: 0 0 0 auto; flex-direction: row; align-items: center; padding: 0; }
+    .side-foot .who, .side-foot .hide-sm { display: none; }
+    main { padding-top: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<main id="login" hidden>
+  <span class="barcode" aria-hidden="true"></span>
+  <h1>Agent-47</h1>
+  <p class="muted" style="max-width:30rem">Control panel for your Discord bot. Sign in with the Discord account that owns it.</p>
+  <div style="margin-top:2rem"><button class="btn primary" id="signin" type="button">Sign in with Discord</button></div>
+  <p class="notice" id="login-msg" role="alert" hidden></p>
+</main>
+
+<div id="shell" hidden>
+  <aside>
+    <div class="brand"><span class="barcode small" aria-hidden="true"></span><strong>Agent-47</strong></div>
+    <nav id="nav" aria-label="Sections"></nav>
+    <div class="side-foot">
+      <div class="who"><b id="me-name"></b><span class="muted small" id="me-level"></span></div>
+      <div class="row">
+        <button class="btn quiet sm" id="theme" type="button" title="Switch between light, dark and automatic">Theme</button>
+        <button class="btn quiet sm" id="signout" type="button">Sign out</button>
+      </div>
+    </div>
+  </aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-body"></p>
+    <div class="actions"><button class="btn quiet" value="no">Cancel</button><button class="btn primary" id="dlg-yes" value="yes">Confirm</button></div>
+  </form>
+</dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   SET THIS: the https address of your tunnel (no trailing slash).
+   It must match DASH_PUBLIC_URL in the bot's .env.
+   ───────────────────────────────────────────────────────────── */
+const API_BASE = "https://YOUR-TUNNEL-DOMAIN";
+
+const TOKEN_KEY = "agent47.dashboard.token", THEME_KEY = "agent47.dashboard.theme";
+const $ = (s, r = document) => r.querySelector(s);
+let token = "", me = { level: 0 }, current = "", timers = [];
+
+/* ── tiny DOM helpers (all dynamic text goes through textContent, never innerHTML) ── */
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) { if (kid == null || kid === false) continue; n.append(kid); }
+  return n;
+}
+const cdn = (u) => (typeof u === "string" && u.startsWith("https://cdn.discordapp.com/")) ? u : "";
+function avatar(u, cls = "") { const i = el("img", { class: "avatar " + cls, alt: "" }); if (cdn(u)) i.src = cdn(u); return i; }
+function toast(msg, isError = false) {
+  const t = el("div", { class: "toast" + (isError ? " error" : ""), text: msg });
+  $("#toasts").append(t); setTimeout(() => t.remove(), isError ? 6500 : 3000);
+}
+function confirmBox(title, body, yes = "Confirm", danger = false) {
+  return new Promise((res) => {
+    const d = $("#dlg"); $("#dlg-title").textContent = title; $("#dlg-body").textContent = body;
+    const b = $("#dlg-yes"); b.textContent = yes; b.className = "btn " + (danger ? "danger solid" : "primary");
+    d.addEventListener("close", () => res(d.returnValue === "yes"), { once: true }); d.showModal();
+  });
+}
+const store = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+                del: (k) => { try { localStorage.removeItem(k); } catch {} } };
+const pad = (n) => String(n).padStart(2, "0");
+function clock(t) { const d = new Date(t * 1000); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); }
+function stamp(t) { return new Date(t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+function span(s) {
+  s = Math.abs(Math.round(s));
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return d ? d + "d " + h + "h" : h ? h + "h " + m + "m" : m ? m + "m" : s + "s";
+}
+const ago = (t) => span(Date.now() / 1000 - t) + " ago";
+const until = (t) => t == null ? "No end" : (t * 1000 < Date.now() ? "Expired" : "In " + span(t - Date.now() / 1000));
+function bytes(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+const LEVELS = { 3: "Bot owner", 2: "Super owner", 1: "Owner" };
+
+/* ── API ── */
+function showLogin(msg) {
+  clearTimers(); $("#shell").hidden = true; $("#login").hidden = false;
+  if (API_BASE.includes("YOUR-TUNNEL-DOMAIN")) msg = "Set API_BASE at the top of this page's script to your tunnel address first.";
+  const b = $("#login-msg"); b.hidden = !msg; b.textContent = msg || "";
+}
+function signOut(msg) { token = ""; store.del(TOKEN_KEY); showLogin(msg); }
+async function api(path, opts = {}) {
+  const headers = { "Authorization": "Bearer " + token, "ngrok-skip-browser-warning": "1", ...(opts.headers || {}) };
+  let res;
+  try { res = await fetch(API_BASE + path, { ...opts, headers }); }
+  catch { throw new Error("Cannot reach the bot. Check that it is running and the tunnel is up."); }
+  if (res.status === 401) { signOut("Your session ended. Sign in again."); throw new Error("Signed out."); }
+  if (opts.raw) { if (!res.ok) throw new Error("Request failed (" + res.status + ")."); return res; }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || "Request failed (" + res.status + ").");
+  return body;
+}
+const send = (method, path, data) => api(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data || {}) });
+const post = (p, d) => send("POST", p, d);
+const del = (p) => api(p, { method: "DELETE" });
+function clearTimers() { timers.forEach(clearInterval); timers = []; }
+function every(ms, fn) { timers.push(setInterval(() => { if (!document.hidden) fn(); }, ms)); }
+
+/* ── Reusable pieces ── */
+function toggle({ checked, disabled, danger, label, onChange }) {
+  const input = el("input", { type: "checkbox", role: "switch", "aria-label": label, disabled });
+  input.checked = !!checked;
+  input.addEventListener("change", async () => {
+    const want = input.checked; input.disabled = true;
+    try { await onChange(want); }
+    catch (e) { input.checked = !want; if (e.message) toast(e.message, true); }
+    input.disabled = !!disabled;
+  });
+  return el("label", { class: "sw" + (danger ? " danger" : "") }, input, el("span", { class: "track" }));
+}
+function setting(title, desc, sw) { return el("div", { class: "setting" }, el("div", { class: "t" }, el("b", { text: title }), el("span", { text: desc })), sw); }
+
+function picker(id, label = "User") {
+  const input = el("input", { type: "text", id, placeholder: "Search by name or paste a user ID", autocomplete: "off", role: "combobox", "aria-expanded": "false" });
+  const list = el("ul", { role: "listbox", hidden: true }), picked = el("p", { class: "picked", hidden: true });
+  const root = el("div", { class: "picker" }, el("label", { class: "lbl", for: id, text: label }), input, list, picked);
+  let chosen = null, t = null;
+  const choose = (u) => { chosen = u; list.hidden = true; input.setAttribute("aria-expanded", "false"); picked.hidden = false; picked.textContent = "Selected: " + u.name + " (" + u.id + ")"; input.value = u.name; };
+  input.addEventListener("input", () => {
+    chosen = null; picked.hidden = true; const v = input.value.trim();
+    if (/^\d{15,22}$/.test(v)) { chosen = { id: v, name: v }; picked.hidden = false; picked.textContent = "Using user ID " + v; }
+    clearTimeout(t); if (v.length < 2) { list.hidden = true; return; }
+    t = setTimeout(async () => {
+      try {
+        const users = await api("/api/members?q=" + encodeURIComponent(v)); list.replaceChildren();
+        for (const u of users) list.append(el("li", {}, el("button", { type: "button", role: "option", onclick: () => choose(u) }, avatar(u.avatar), el("span", {}, el("span", { class: "name", text: u.name }), el("span", { class: "sub", text: "  " + u.id })))));
+        list.hidden = !users.length; input.setAttribute("aria-expanded", String(!!users.length));
+      } catch {}
+    }, 250);
+  });
+  input.addEventListener("keydown", (e) => { if (e.key === "Escape") list.hidden = true; });
+  document.addEventListener("click", (e) => { if (!root.contains(e.target)) list.hidden = true; });
+  return { root, get: () => chosen, clear: () => { chosen = null; input.value = ""; picked.hidden = true; list.hidden = true; } };
+}
+const userCells = (u, extra) => [avatar(u.avatar), el("div", { class: "grow" }, el("div", { class: "name", text: u.name }), el("div", { class: "sub", text: u.id }), extra || null)];
+function empty(msg) { return el("p", { class: "empty", text: msg }); }
+function head(title, sub, ...actions) {
+  return el("div", { class: "head" }, el("div", {}, el("h1", { text: title }), sub ? el("p", { text: sub }) : null), el("div", { class: "actions" }, actions));
+}
+function section(title, about, ...kids) {
+  return el("section", { class: "sec" }, el("header", {}, el("h2", { text: title })), about ? el("p", { class: "about", text: about }) : null, kids);
+}
+function busy(btn, fn) {
+  return async (e) => { e && e.preventDefault && e.preventDefault(); btn.disabled = true; try { await fn(); } catch (err) { if (err.message) toast(err.message, true); } btn.disabled = false; };
+}
+
+/* ── Icons ── */
+const ICONS = {
+  overview: "M4 5h7v6H4zM13 5h7v3h-7zM13 11h7v8h-7zM4 14h7v5H4z",
+  automation: "M13 3L5 14h6l-1 7 8-11h-6z",
+  features: "M5 4v16M12 4v16M19 4v16M3 9h4M10 14h4M17 8h4",
+  access: "M14.5 9.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM12 13l8 8M17 18l2-2M14.5 15.5l2-2",
+  moderation: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
+  console: "M4 5h16v14H4zM7.5 10l3 2.5-3 2.5M13 15h4",
+  changelog: "M12 7v5l3 2M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4",
+  tools: "M14 6a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"
+};
+const TABS = [["overview", "Overview"], ["automation", "Automation"], ["features", "Features"], ["access", "Access"],
+              ["moderation", "Moderation"], ["console", "Console"], ["changelog", "Change log"], ["tools", "Tools"]];
+function buildNav() {
+  const nav = $("#nav"); nav.replaceChildren();
+  for (const [key, label] of TABS) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", ICONS[key]); svg.append(p);
+    nav.append(el("button", { type: "button", "data-tab": key, onclick: () => { location.hash = key; } }, svg, el("span", { text: label })));
+  }
+}
+
+/* ── Router ── */
+const VIEWS = {};
+async function go(name) {
+  if (!VIEWS[name]) name = "overview";
+  clearTimers(); current = name;
+  document.querySelectorAll("#nav button").forEach((b) => { if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  const view = $("#view"); view.replaceChildren(el("p", { class: "muted", text: "Loading..." }));
+  try { const nodes = await VIEWS[name](); if (current !== name) return; view.replaceChildren(...nodes); window.scrollTo(0, 0); }
+  catch (e) { if (current === name && token) view.replaceChildren(head(TABS.find((t) => t[0] === name)[1]), el("p", { class: "notice", text: e.message }), el("p", {}, el("button", { class: "btn", onclick: () => go(name), text: "Try again" }))); }
+}
+const refreshBtn = () => el("button", { class: "btn quiet", type: "button", onclick: () => go(current), text: "Refresh" });
+
+/* ════════════ Overview ════════════ */
+function spark(values, unit) {
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 200 40"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true");
+  const v = values.filter((x) => x != null);
+  if (v.length < 2) return el("p", { class: "hint", text: "Collecting data..." });
+  const lo = Math.min(...v), hi = Math.max(...v), rng = hi - lo || 1;
+  const pts = v.map((x, i) => [(i / (v.length - 1)) * 200, 36 - ((x - lo) / rng) * 32]);
+  const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+  const area = document.createElementNS(ns, "path"); area.setAttribute("d", line + "L200 40L0 40Z"); area.setAttribute("fill", "currentColor"); area.setAttribute("opacity", ".1");
+  const ln = document.createElementNS(ns, "path"); ln.setAttribute("d", line); ln.setAttribute("fill", "none"); ln.setAttribute("stroke", "currentColor");
+  ln.setAttribute("stroke-width", "1.5"); ln.setAttribute("vector-effect", "non-scaling-stroke"); svg.append(area, ln);
+  return svg;
+}
+VIEWS.overview = async () => {
+  const d = await api("/api/overview"); me = d.me; paintMe();
+  const greet = el("h1"), sub = el("p"), alerts = el("div"), specs = el("dl", { class: "specs" }), sparks = el("div", { class: "sparks" });
+  const paint = (d) => {
+    const h = new Date().getHours();
+    greet.textContent = (h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + ", " + d.me.name + ".";
+    sub.textContent = d.bot.name + " is online. " + d.bot.guilds + " server" + (d.bot.guilds === 1 ? "" : "s") + " and " + d.bot.users.toLocaleString() + " members under watch.";
+    alerts.replaceChildren();
+    if (d.flags.barndoor) alerts.append(el("div", { class: "alert" }, el("div", {}, el("b", { text: "Barn Door Protocol is engaged. " }), "Every command is locked for everyone except the bot owner."),
+      el("button", { class: "btn danger", type: "button", text: "Lift it", onclick: async (e) => { e.target.disabled = true; try { await post("/api/toggle", { key: "barndoor", value: false }); toast("Barn Door Protocol lifted."); go("overview"); } catch (er) { toast(er.message, true); e.target.disabled = false; } } })));
+    if (d.flags.status_hold) alerts.append(el("div", { class: "alert" }, el("div", {}, "The rotating statuses are paused because a status was set from this panel."),
+      el("button", { class: "btn quiet", type: "button", text: "Resume", onclick: async () => { await post("/api/presence/resume"); toast("Status rotation resumed."); go("overview"); } })));
+    if (!d.flags.dash_secret_set) alerts.append(el("div", { class: "alert" }, "DASH_SECRET is not set in the bot's .env, so you are signed out every time the bot restarts."));
+    const b = d.bot, rows = [["Latency", b.latency_ms != null ? b.latency_ms + " ms" : "n/a"], ["Uptime", span(b.uptime_s)], ["Servers", b.guilds], ["Members", b.users.toLocaleString()],
+      ["Commands", b.commands], ["Prefix", b.prefix + (b.secondary_prefix ? "  and  " + b.secondary_prefix : "")], ["Status", b.activity || "Not set"],
+      ["Memory", b.mem_mb != null ? b.mem_mb + " MB" : "Install psutil to see this"], ["CPU", b.cpu != null ? b.cpu + "%" : "Install psutil to see this"],
+      ["Python", b.python], ["discord.py", b.discordpy], ["System", b.platform], ["Data file", b.data ? bytes(b.data.size) + ", " + ago(b.data.mtime) : "n/a"]];
+    specs.replaceChildren(...rows.map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: String(v) }))));
+    const s = d.samples, last = s[s.length - 1] || {};
+    const mk = (title, val, vals) => el("div", { class: "spark" }, el("b", { text: title }), el("span", { class: "val", text: val }), spark(vals));
+    sparks.replaceChildren(mk("Latency", last.lat != null ? last.lat + " ms" : "n/a", s.map((x) => x.lat)),
+      mk("Messages seen per minute", last.msgs != null ? String(last.msgs * 6) : "n/a", s.map((x) => x.msgs)),
+      ...(last.mem != null ? [mk("Memory", last.mem + " MB", s.map((x) => x.mem))] : []));
+  };
+  paint(d);
+  every(10000, async () => { try { paint(await api("/api/overview")); } catch {} });
+
+  const c = d.counts, link = (tab, text) => el("button", { class: "btn quiet sm", type: "button", onclick: () => { location.hash = tab; }, text });
+  const filter = el("input", { type: "search", placeholder: "Filter servers", "aria-label": "Filter servers", hidden: d.servers.length < 8 });
+  const rows = el("ul", { class: "rows" });
+  const drawServers = () => { const q = filter.value.toLowerCase(); rows.replaceChildren(...d.servers.filter((s) => s.name.toLowerCase().includes(q)).map((s) =>
+    el("li", {}, avatar(s.icon, "sq"), el("div", { class: "grow" }, el("div", { class: "name", text: s.name }), el("div", { class: "sub", text: s.id })), el("span", { class: "muted small", text: s.members.toLocaleString() + " members" })))); };
+  filter.addEventListener("input", drawServers); drawServers();
+  return [el("div", { class: "head" }, el("div", {}, greet, sub), el("div", { class: "actions" }, el("span", { class: "live on" }, el("i"), "Live"))), alerts,
+    section("At a glance", null, specs),
+    section("Activity", "The last 30 minutes, sampled every 10 seconds.", sparks),
+    section("What is running", null, el("div", { class: "actions", style: "margin-top:.9rem" },
+      link("automation", c.autoreact + " auto-react, " + c.autoreply + " auto-reply"), link("access", c.whitelist + " whitelisted, " + c.owners + " owners, " + c.super_owners + " super owners"),
+      link("moderation", c.jailed + " jailed, " + c.warned + " with warnings"), link("features", d.flags.antispam ? "Antispam on" : "Antispam off"),
+      link("features", d.flags.modules_disabled + (d.flags.modules_disabled === 1 ? " module disabled" : " modules disabled")))),
+    section("Servers", null, filter, rows)];
+};
+
+/* ════════════ Automation ════════════ */
+VIEWS.automation = async () => {
+  const d = await api("/api/automation");
+  const nodes = [head("Automation", "Things the bot does automatically for specific people.", refreshBtn())];
+
+  // Auto-react
+  const rp = picker("ar-user"), emojiIn = el("input", { type: "text", id: "ar-emoji", placeholder: "😀 or a custom emoji like <:name:123>" });
+  const file = el("input", { type: "file", id: "ar-file", accept: "image/png,image/jpeg,image/gif,image/webp" }), prev = el("img", { class: "preview", alt: "Preview of the chosen image", hidden: true });
+  const emojiBox = el("div", {}, el("label", { class: "lbl", for: "ar-emoji", text: "Emoji" }), emojiIn);
+  const imgBox = el("div", { hidden: true }, el("label", { class: "lbl", for: "ar-file", text: "Image" }), file, el("p", { class: "hint", text: "PNG, JPG, GIF or WebP up to 8 MB. Big images are shrunk to fit Discord's emoji limit." }), prev);
+  const mode = (v, text, on) => el("label", {}, el("input", { type: "radio", name: "ar-mode", value: v, checked: on }), el("span", { text }));
+  const seg = el("div", { class: "seg", role: "radiogroup", "aria-label": "Reaction type" }, mode("emoji", "Emoji", true), mode("image", "Image", false));
+  seg.addEventListener("change", () => { const m = seg.querySelector("input:checked").value; emojiBox.hidden = m !== "emoji"; imgBox.hidden = m !== "image"; });
+  file.addEventListener("change", () => { if (prev.src.startsWith("blob:")) URL.revokeObjectURL(prev.src); const f = file.files[0]; if (f) { prev.src = URL.createObjectURL(f); prev.hidden = false; } else prev.hidden = true; });
+  const arBtn = el("button", { class: "btn primary", type: "submit", text: "Start auto-react" });
+  const arForm = el("form", { class: "box", autocomplete: "off" }, rp.root, el("div", {}, el("span", { class: "lbl", text: "Reaction" }), seg), emojiBox, imgBox, el("div", { class: "actions" }, arBtn));
+  arForm.addEventListener("submit", busy(arBtn, async () => {
+    const u = rp.get(); if (!u) throw new Error("Choose a user first.");
+    if (seg.querySelector("input:checked").value === "image") {
+      const f = file.files[0]; if (!f) throw new Error("Choose an image first."); if (f.size > 8388608) throw new Error("Image is too large (8 MB max).");
+      const fd = new FormData(); fd.append("user_id", u.id); fd.append("image", f); await api("/api/autoreact", { method: "POST", body: fd });
+    } else { const e = emojiIn.value.trim(); if (!e) throw new Error("Enter an emoji first."); await post("/api/autoreact", { user_id: u.id, emoji: e }); }
+    toast("Auto-react started."); go("automation");
+  }));
+  const arRows = el("ul", { class: "rows" }, d.autoreact.length ? d.autoreact.map((u) => {
+    const cell = el("div", { class: "emoji-cell" }); if (u.emoji.custom && cdn(u.emoji.url)) cell.append(el("img", { src: cdn(u.emoji.url), alt: "Custom emoji" })); else cell.textContent = u.emoji.text;
+    const stop = el("button", { class: "btn danger sm", type: "button", text: "Stop" });
+    stop.addEventListener("click", busy(stop, async () => { const r = await del("/api/autoreact/" + u.id); toast(r.temp_emoji_deleted === false ? "Stopped, but the temporary emoji could not be deleted. It will be retried." : "Auto-react stopped.", r.temp_emoji_deleted === false); go("automation"); }));
+    return el("li", {}, userCells(u), cell, u.temp ? el("span", { class: "tag", text: "Temporary image emoji" }) : null, stop);
+  }) : null);
+  nodes.push(section("Auto-react", "Reacts to every message a user sends. With an image, the bot makes a temporary emoji and deletes it when you stop.", arForm, d.autoreact.length ? arRows : empty("Nobody is being auto-reacted to.")));
+
+  // Auto-reply
+  const lp = picker("rp-user"), txt = el("textarea", { id: "rp-text", maxlength: 2000, placeholder: "What the bot should say" });
+  const rpBtn = el("button", { class: "btn primary", type: "submit", text: "Start auto-reply" });
+  const rpForm = el("form", { class: "box", autocomplete: "off" }, lp.root, el("div", {}, el("label", { class: "lbl", for: "rp-text", text: "Message" }), txt), el("div", { class: "actions" }, rpBtn));
+  rpForm.addEventListener("submit", busy(rpBtn, async () => { const u = lp.get(); if (!u) throw new Error("Choose a user first."); const r = txt.value.trim(); if (!r) throw new Error("Enter the message to reply with.");
+    await post("/api/autoreply", { user_id: u.id, reply: r }); toast("Auto-reply started."); go("automation"); }));
+  nodes.push(section("Auto-reply", "Sends a message in the channel every time a user talks.", rpForm,
+    d.autoreply.length ? el("ul", { class: "rows" }, d.autoreply.map((u) => { const stop = el("button", { class: "btn danger sm", type: "button", text: "Stop" });
+      stop.addEventListener("click", busy(stop, async () => { await del("/api/autoreply/" + u.id); toast("Auto-reply stopped."); go("automation"); }));
+      return el("li", {}, userCells(u, el("div", { class: "clamp", text: u.reply })), stop); })) : empty("Nobody is being auto-replied to.")));
+
+  // Other automations
+  const other = (kind, title, about, addable) => {
+    const rows = d[kind]; let form = null;
+    if (addable) { const p = picker(kind + "-user"), b = el("button", { class: "btn primary", type: "submit", text: "Start" });
+      form = el("form", { class: "box", autocomplete: "off" }, p.root, el("div", { class: "actions" }, b));
+      form.addEventListener("submit", busy(b, async () => { const u = p.get(); if (!u) throw new Error("Choose a user first."); await post("/api/automation/" + kind, { user_id: u.id }); toast("Started."); go("automation"); })); }
+    return section(title, about, form, rows.length ? el("ul", { class: "rows" }, rows.map((u) => { const stop = el("button", { class: "btn danger sm", type: "button", text: "Stop" });
+      stop.addEventListener("click", busy(stop, async () => { await del("/api/automation/" + kind + "/" + u.id); toast("Stopped."); go("automation"); }));
+      return el("li", {}, userCells(u, u.note ? el("div", { class: "clamp", text: u.note }) : null), stop); })) : empty("Nobody right now."));
+  };
+  nodes.push(other("reverse", "Reverse messages", "Reposts a user's messages written backwards.", true),
+             other("copycat", "Copycat", "Repeats whatever a user says.", true),
+             other("mock", "Mock", "Mocking replies. Start these with the bot's mock command, stop them here.", false),
+             other("uwu", "UwU", "UwU-ifies a user's messages. Start these with the bot's uwu command, stop them here.", false),
+             other("afk", "AFK", "People currently marked as away.", false));
+  return nodes;
+};
+
+/* ════════════ Features ════════════ */
+VIEWS.features = async () => {
+  const d = await api("/api/features");
+  const nodes = [head("Features", "Switch behaviours on and off. Changes apply immediately and are saved.", refreshBtn())];
+  const groups = [...new Set(d.toggles.map((t) => t.group))];
+  const box = el("div");
+  for (const g of groups) {
+    box.append(el("h3", { class: "group-title", text: g }));
+    for (const t of d.toggles.filter((x) => x.group === g)) {
+      box.append(setting(t.label, t.desc + (t.editable ? "" : " Needs a higher access level."), toggle({ checked: t.value, disabled: !t.editable, danger: t.danger, label: t.label,
+        onChange: async (want) => {
+          let confirm = false;
+          if (t.danger && want) { if (!(await confirmBox("Engage " + t.label + "?", t.desc + " You can lift it again from here.", "Engage", true))) throw new Error(""); confirm = true; }
+          await post("/api/toggle", { key: t.key, value: want, confirm }); toast(t.label + (want ? " is on." : " is off."));
+        } })));
+    }
+  }
+  nodes.push(box);
+  const sel = (s) => { const x = el("select", { "aria-label": "Antispam level for " + s.name }, d.antispam_levels.map((l) => el("option", { value: l.n, text: "Level " + l.n + " - " + l.name }))); x.value = s.level;
+    x.addEventListener("change", async () => { x.disabled = true; try { await post("/api/antispam", { guild_id: s.id, level: x.value }); toast("Antispam level saved for " + s.name + "."); } catch (e) { toast(e.message, true); x.value = s.level; } x.disabled = false; }); return x; };
+  nodes.push(section("Antispam strictness", "How strict antispam is in each server. Antispam itself is switched on above.",
+    el("ul", { class: "rows" }, d.antispam_servers.map((s) => el("li", {}, el("div", { class: "grow name", text: s.name }), el("div", { style: "width:14rem;max-width:50%" }, sel(s)))))));
+  const mods = el("div"); for (const m of d.modules) mods.append(setting(m.key.charAt(0).toUpperCase() + m.key.slice(1), m.desc, toggle({ checked: m.enabled, disabled: !m.editable, label: m.key, onChange: async (want) => { await post("/api/module", { key: m.key, enabled: want }); toast("Module " + m.key + (want ? " enabled." : " disabled.")); } })));
+  nodes.push(section("Modules", "Turn whole groups of commands on or off.", mods));
+  return nodes;
+};
+
+/* ════════════ Access ════════════ */
+VIEWS.access = async () => {
+  const d = await api("/api/access");
+  const nodes = [head("Access", "Who can use what. Removing someone takes effect straight away.", refreshBtn())];
+  const wrap = el("div", { class: "grid2", style: "align-items:start" });
+  for (const l of d.lists) {
+    const p = l.editable ? picker("acc-" + l.key, "Add a user") : null, add = el("button", { class: "btn primary sm", type: "submit", text: "Add" });
+    const form = l.editable ? el("form", { autocomplete: "off", style: "display:grid;gap:.5rem" }, p.root, el("div", { class: "actions" }, add)) : el("p", { class: "hint", text: l.needs === 3 ? "Only the bot owner can change this list." : "You need super owner access to change this list." });
+    if (l.editable) form.addEventListener("submit", busy(add, async () => { const u = p.get(); if (!u) throw new Error("Choose a user first."); await post("/api/access/" + l.key, { user_id: u.id }); toast("Added to " + l.label + "."); go("access"); }));
+    const rows = el("ul", { class: "rows" }, l.members.map((u) => { const rm = el("button", { class: "btn danger sm", type: "button", text: "Remove", disabled: !l.editable });
+      rm.addEventListener("click", busy(rm, async () => { if (l.key.includes("owner") && !(await confirmBox("Remove " + u.name + "?", "They lose " + l.label.toLowerCase() + " access straight away.", "Remove", true))) return; await del("/api/access/" + l.key + "/" + u.id); toast("Removed from " + l.label + "."); go("access"); }));
+      return el("li", {}, userCells(u), rm); }));
+    wrap.append(el("div", { class: "box" }, el("div", {}, el("h3", { text: l.label + "  (" + l.members.length + ")" }), el("p", { class: "hint", text: l.desc })), form, l.members.length ? rows : el("p", { class: "muted small", text: "Nobody yet." })));
+  }
+  nodes.push(wrap);
+  const bw = el("input", { type: "text", id: "bl-word", placeholder: "Word or phrase", maxlength: 100, "aria-label": "Word to blacklist" }), bb = el("button", { class: "btn primary", type: "submit", text: "Blacklist" });
+  const bf = el("form", { class: "actions", autocomplete: "off" }, el("div", { style: "flex:1;min-width:12rem" }, bw), bb);
+  bf.addEventListener("submit", busy(bb, async () => { if (!bw.value.trim()) throw new Error("Enter a word first."); await post("/api/blacklist", { word: bw.value }); toast("Word blacklisted."); go("access"); }));
+  const chips = el("div", { class: "chips", style: "margin-top:1rem" }, d.blacklist.map((w) => el("button", { class: "chip", type: "button", title: "Remove from the blacklist", "aria-label": "Remove " + w,
+    onclick: async () => { try { await post("/api/blacklist/remove", { word: w }); toast("Removed from the blacklist."); go("access"); } catch (e) { toast(e.message, true); } }, text: w + "  x" })));
+  nodes.push(section("Blacklisted words", "Messages containing these are caught by the word filter. Click a word to remove it.", bf, d.blacklist.length ? chips : empty("No words blacklisted.")));
+  return nodes;
+};
+
+/* ════════════ Moderation ════════════ */
+VIEWS.moderation = async () => {
+  const d = await api("/api/moderation"); let tab = "jails";
+  const out = el("div"), seg = el("div", { class: "seg", role: "group", "aria-label": "Moderation lists" });
+  const T = [["jails", "Jailed (" + d.jails.length + ")"], ["warns", "Warnings (" + d.warns.length + ")"], ["timeouts", "Timeouts (" + d.timeouts.length + ")"], ["history", "Jail history"]];
+  const draw = () => {
+    seg.replaceChildren(...T.map(([k, t]) => el("button", { type: "button", "aria-pressed": String(k === tab), text: t, onclick: () => { tab = k; draw(); } })));
+    const L = el("ul", { class: "rows" });
+    if (tab === "jails") d.jails.forEach((j) => L.append(el("li", {}, userCells(j, el("div", { class: "clamp", text: j.reason })), el("div", { class: "sub", style: "text-align:right" }, el("div", { text: j.guild }), el("div", { text: until(j.expires) })), el("span", { class: "tag", text: "Case " + (j.case ?? "?") }))));
+    if (tab === "warns") d.warns.forEach((w) => L.append(el("li", {}, userCells(w, el("div", { class: "clamp", text: w.last_reason })), el("div", { class: "sub", style: "text-align:right" }, el("div", { text: w.guild }), el("div", { text: w.last_at ? ago(w.last_at) : "" })), el("span", { class: "tag " + (w.count >= 3 ? "red" : ""), text: w.count + (w.count === 1 ? " warning" : " warnings") }))));
+    if (tab === "timeouts") d.timeouts.forEach((t) => L.append(el("li", {}, el("div", { class: "grow" }, el("div", { class: "name", text: t.name }), el("div", { class: "clamp", text: t.reason })), el("div", { class: "sub", style: "text-align:right" }, el("div", { text: t.guild }), el("div", { text: until(t.expires) })), el("span", { class: "tag", text: "Case " + (t.case ?? "?") }))));
+    if (tab === "history") d.history.forEach((h) => L.append(el("li", {}, el("div", { class: "grow" }, el("div", { class: "name", text: h.name }), el("div", { class: "clamp", text: h.reason }), el("div", { class: "sub", text: "by " + h.by + (h.duration ? ", " + h.duration : "") })),
+      el("div", { class: "sub", style: "text-align:right" }, el("div", { text: h.guild }), el("div", { text: h.at ? stamp(h.at) : "" })), el("span", { class: "tag " + (h.unjailed_at ? "" : "red"), text: h.unjailed_at ? "Released" : "Case " + (h.case ?? "?") }))));
+    out.replaceChildren(L.children.length ? L : empty("Nothing here."));
+  };
+  draw();
+  return [head("Moderation", "A read-only look at jails, warnings and timeouts across your servers. Use the bot's commands to act on them.", refreshBtn()), seg, el("div", { style: "margin-top:1rem" }, out)];
+};
+
+/* ════════════ Console ════════════ */
+VIEWS.console = async () => {
+  const KINDS = ["ok", "info", "warn", "error", "cmd", "jarvis", "debug", "stderr"], on = new Set(KINDS.filter((k) => k !== "debug"));
+  let entries = [], last = 0, paused = false, query = "", follow = true;
+  const log = el("div", { id: "log", role: "log", "aria-live": "off", tabindex: "0", "aria-label": "Bot console output" }), status = el("span", { class: "live on" }, el("i"), "Live");
+  const pass = (e) => on.has(e.k) && (!query || e.m.toLowerCase().includes(query));
+  const line = (e) => el("div", { class: "ln k-" + e.k }, el("span", { class: "ts", text: clock(e.t) }), el("span", { class: "kd", text: e.k }), el("span", { class: "ms", text: e.m }));
+  const stick = () => { if (follow) log.scrollTop = log.scrollHeight; };
+  const redraw = () => { log.replaceChildren(...entries.filter(pass).map(line)); stick(); };
+  log.addEventListener("scroll", () => { follow = log.scrollTop + log.clientHeight >= log.scrollHeight - 30; });
+  const chips = el("div", { class: "chips" }), draw = () => chips.replaceChildren(...KINDS.map((k) => el("button", { class: "chip", type: "button", "aria-pressed": String(on.has(k)), text: k, onclick: () => { on.has(k) ? on.delete(k) : on.add(k); draw(); redraw(); } })));
+  draw();
+  const search = el("input", { type: "search", placeholder: "Search the log", "aria-label": "Search the log" }); search.addEventListener("input", () => { query = search.value.toLowerCase(); redraw(); });
+  const pauseBtn = el("button", { class: "btn quiet sm", type: "button", text: "Pause", onclick: () => { paused = !paused; pauseBtn.textContent = paused ? "Resume" : "Pause"; status.className = "live" + (paused ? "" : " on"); status.lastChild.textContent = paused ? "Paused" : "Live"; } });
+  const poll = async () => {
+    if (paused) return;
+    const r = await api("/api/console?after=" + last + "&limit=" + (last ? 500 : 400));
+    if (r.reset) { entries = []; log.replaceChildren(); }
+    if (!r.items.length) { last = r.last; return; }
+    entries.push(...r.items); if (entries.length > 3000) entries = entries.slice(-2500); last = r.last;
+    const fresh = r.items.filter(pass); for (const e of fresh) log.append(line(e));
+    while (log.childElementCount > 2500) log.firstChild.remove(); stick();
+  };
+  await poll(); redraw(); log.scrollTop = log.scrollHeight;
+  every(1500, () => poll().catch(() => {}));
+  const dl = () => { const t = entries.filter(pass).map((e) => "[" + new Date(e.t * 1000).toISOString() + "] " + e.k.toUpperCase() + " " + e.m).join("\n");
+    const a = el("a", { href: URL.createObjectURL(new Blob([t], { type: "text/plain" })), download: "agent47-console.txt" }); document.body.append(a); a.click(); a.remove(); };
+  return [head("Console", "The bot's output as it happens, including errors and tracebacks.", status),
+    el("div", { class: "toolbar" }, chips), el("div", { class: "toolbar" }, search, pauseBtn,
+      el("button", { class: "btn quiet sm", type: "button", text: "Clear view", onclick: () => { entries = []; log.replaceChildren(); } }), el("button", { class: "btn quiet sm", type: "button", text: "Download", onclick: dl })), log];
+};
+
+/* ════════════ Change log ════════════ */
+VIEWS.changelog = async () => {
+  let src = "all", q = "";
+  const list = el("div"), seg = el("div", { class: "seg", role: "group", "aria-label": "Source" });
+  const search = el("input", { type: "search", placeholder: "Search changes", "aria-label": "Search changes" });
+  let data = [];
+  const draw = () => {
+    seg.replaceChildren(...[["all", "Everything"], ["panel", "From this panel"], ["bot", "Bot activity"]].map(([k, t]) => el("button", { type: "button", "aria-pressed": String(k === src), text: t, onclick: () => { src = k; load(); } })));
+    list.replaceChildren(...(data.length ? data.map((e) => el("div", { class: "entry" },
+      el("div", { class: "when", title: new Date(e.t * 1000).toLocaleString(), text: stamp(e.t) }),
+      el("div", {}, el("div", { class: "what", text: e.summary }),
+        el("div", { class: "meta" }, el("span", { class: "tag " + (e.src === "panel" ? "red" : ""), text: e.src === "panel" ? "Panel" : "Bot" }), "  " + e.cat + (e.actor ? "  by " + e.actor : "")),
+        e.before != null || e.after != null ? el("div", { class: "diff", text: (e.before ?? "none") + "  ->  " + (e.after ?? "none") }) : null,
+        e.fields && e.fields.length ? el("details", {}, el("summary", { text: "Details" }), ...e.fields.map(([k, v]) => el("div", { text: k + ": " + v }))) : null))) : [empty("Nothing logged yet.")]));
+  };
+  const load = async () => { data = (await api("/api/changelog?src=" + src + "&q=" + encodeURIComponent(q) + "&limit=300")).items; draw(); };
+  let t; search.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { q = search.value.trim(); load().catch(() => {}); }, 250); });
+  await load(); every(15000, () => { if (!q) load().catch(() => {}); });
+  const exp = () => { const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), download: "agent47-changelog.json" }); document.body.append(a); a.click(); a.remove(); };
+  return [head("Change log", "Every change made from this panel, plus everything the bot itself logs. Kept on your PC.", el("button", { class: "btn quiet", type: "button", text: "Export", onclick: exp })), el("div", { class: "toolbar" }, seg, search), list];
+};
+
+/* ════════════ Tools ════════════ */
+VIEWS.tools = async () => {
+  const [o, f] = await Promise.all([api("/api/overview"), api("/api/features")]); me = o.me; paintMe();
+  const lvl2 = me.level >= 2, nodes = [head("Tools", "One-off actions.")];
+
+  // Say
+  const gs = el("select", { id: "say-g", "aria-label": "Server" }, el("option", { value: "", text: "Choose a server" }), o.servers.map((s) => el("option", { value: s.id, text: s.name })));
+  const cs = el("select", { id: "say-c", "aria-label": "Channel", disabled: true }, el("option", { value: "", text: "Choose a channel" }));
+  gs.addEventListener("change", async () => { cs.replaceChildren(el("option", { value: "", text: "Loading..." })); cs.disabled = true; if (!gs.value) { cs.replaceChildren(el("option", { value: "", text: "Choose a channel" })); return; }
+    try { const ch = await api("/api/channels/" + gs.value); cs.replaceChildren(el("option", { value: "", text: "Choose a channel" }), ...ch.map((c) => el("option", { value: c.id, text: "#" + c.name + (c.category ? "  (" + c.category + ")" : "") }))); cs.disabled = false; } catch (e) { toast(e.message, true); } });
+  const msg = el("textarea", { id: "say-t", maxlength: 2000, placeholder: "Message" }), pings = el("input", { type: "checkbox", id: "say-p" }), sb = el("button", { class: "btn primary", type: "submit", text: "Send as the bot" });
+  const sf = el("form", { class: "box" }, el("div", { class: "grid2" }, el("div", {}, el("label", { class: "lbl", for: "say-g", text: "Server" }), gs), el("div", {}, el("label", { class: "lbl", for: "say-c", text: "Channel" }), cs)),
+    el("div", {}, el("label", { class: "lbl", for: "say-t", text: "Message" }), msg), el("label", { class: "small", for: "say-p" }, pings, "  Allow @everyone, role and user pings"), el("div", { class: "actions" }, sb));
+  sf.addEventListener("submit", busy(sb, async () => { if (!cs.value) throw new Error("Choose a channel first."); if (!msg.value.trim()) throw new Error("Enter a message first.");
+    await post("/api/say", { channel_id: cs.value, text: msg.value, pings: pings.checked }); toast("Message sent."); msg.value = ""; }));
+  nodes.push(section("Send a message", "Speak as the bot in any channel it can write to.", sf));
+
+  // Presence
+  const st = el("select", { id: "pr-s", "aria-label": "Status" }, ["online", "idle", "dnd", "invisible"].map((v) => el("option", { value: v, text: v === "dnd" ? "Do not disturb" : v[0].toUpperCase() + v.slice(1) })));
+  const ty = el("select", { id: "pr-t", "aria-label": "Activity" }, ["playing", "watching", "listening", "competing"].map((v) => el("option", { value: v, text: v[0].toUpperCase() + v.slice(1) })));
+  const tx = el("input", { type: "text", id: "pr-x", placeholder: "Activity text, for example the server", maxlength: 120, "aria-label": "Activity text" }), pb = el("button", { class: "btn primary", type: "submit", text: "Set status" });
+  const pf = el("form", { class: "box" }, el("div", { class: "grid2" }, el("div", {}, el("label", { class: "lbl", for: "pr-s", text: "Status" }), st), el("div", {}, el("label", { class: "lbl", for: "pr-t", text: "Activity" }), ty)),
+    el("div", {}, el("label", { class: "lbl", for: "pr-x", text: "Text" }), tx), el("div", { class: "actions" }, pb,
+      el("button", { class: "btn quiet", type: "button", text: "Resume rotating statuses", disabled: !f.status_hold, onclick: async () => { await post("/api/presence/resume"); toast("Status rotation resumed."); go("tools"); } })));
+  pf.addEventListener("submit", busy(pb, async () => { await post("/api/presence", { status: st.value, type: ty.value, text: tx.value }); toast("Status set. Rotation is paused."); go("tools"); }));
+  nodes.push(section("Status", f.status_hold ? "A fixed status is set. The rotating statuses are paused." : "The bot normally rotates through statuses. Setting one here pauses that.", pf));
+
+  // Prefix
+  const px = el("input", { type: "text", id: "pf-x", maxlength: 5, value: o.bot.secondary_prefix || "", placeholder: "None", "aria-label": "Secondary prefix", disabled: !lvl2 }), pxb = el("button", { class: "btn primary", type: "submit", text: "Save", disabled: !lvl2 });
+  const pxf = el("form", { class: "box" }, el("p", { class: "small muted", text: "Main prefix: " + o.bot.prefix + ". Commands also work with the secondary prefix. Leave it empty to remove it." }), el("div", { class: "actions" }, el("div", { style: "width:9rem" }, px), pxb));
+  pxf.addEventListener("submit", busy(pxb, async () => { await post("/api/prefix", { prefix: px.value }); toast(px.value.trim() ? "Secondary prefix saved." : "Secondary prefix removed."); }));
+  nodes.push(section("Secondary prefix", lvl2 ? null : "Needs super owner access.", pxf));
+
+  // Backup + power
+  const dlBtn = el("button", { class: "btn", type: "button", text: "Download data backup", disabled: !lvl2 });
+  dlBtn.addEventListener("click", busy(dlBtn, async () => { const r = await api("/api/backup", { raw: true }); const a = el("a", { href: URL.createObjectURL(await r.blob()), download: (r.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/)?.[1] || "bot_data.json" }); document.body.append(a); a.click(); a.remove(); toast("Backup downloaded."); }));
+  nodes.push(section("Backup", "Downloads everything the bot has saved: whitelists, settings, jails, warnings and more.", el("div", { class: "actions" }, dlBtn)));
+  const power = (label, path, title, body, after) => { const b = el("button", { class: "btn danger", type: "button", text: label, disabled: !lvl2 });
+    b.addEventListener("click", busy(b, async () => { if (!(await confirmBox(title, body, label, true))) return; await post(path, { confirm: true }); after(); })); return b; };
+  const waitBack = async () => { toast("Restarting. This panel reconnects on its own."); for (let i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 3000)); try { await api("/api/overview"); toast("The bot is back."); go("overview"); return; } catch {} } toast("The bot did not come back within two minutes.", true); };
+  nodes.push(section("Power", lvl2 ? "Restarting starts the bot again on your PC. Shutting down stops it, and it has to be started by hand." : "Needs super owner access.",
+    el("div", { class: "actions" }, power("Restart bot", "/api/restart", "Restart the bot?", "It goes offline for a few seconds and comes back on its own.", waitBack),
+      power("Shut down", "/api/shutdown", "Shut the bot down?", "This panel stops working until you start the bot again on your PC.", () => toast("Shutting down."))))); 
+  return nodes;
+};
+
+/* ── Shell ── */
+function paintMe() { $("#me-name").textContent = me.name || ""; $("#me-level").textContent = LEVELS[me.level] || ""; }
+function applyTheme(t) { if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+function initTheme() {
+  let t = store.get(THEME_KEY); applyTheme(t);
+  $("#theme").addEventListener("click", () => { t = t === "" ? "light" : t === "light" ? "dark" : ""; store.set(THEME_KEY, t); applyTheme(t); toast("Theme: " + (t || "automatic") + "."); });
+}
+const ERRORS = { denied: "Discord sign-in was cancelled.", not_authorized: "That Discord account is not an owner of this bot.", bad_state: "The sign-in expired. Try again.",
+  no_code: "Discord did not send a sign-in code. Try again.", token_exchange: "Discord did not accept the sign-in. Check the client secret and the redirect URL in the bot's setup." };
+
+async function init() {
+  initTheme(); buildNav();
+  const h = new URLSearchParams(location.hash.replace(/^#/, "")), loginError = h.get("error") ? (ERRORS[h.get("error")] || "Sign-in failed.") : "";
+  const wanted = (h.has("token") || h.has("error")) ? "" : location.hash.replace(/^#/, "");
+  if (h.has("token") || h.has("error")) history.replaceState(null, "", location.pathname + location.search);
+  token = h.get("token") || store.get(TOKEN_KEY); if (h.get("token")) store.set(TOKEN_KEY, token);
+  $("#signin").addEventListener("click", () => { location.href = API_BASE + "/auth/login"; });
+  $("#signout").addEventListener("click", () => signOut(""));
+  window.addEventListener("hashchange", () => { if (!$("#shell").hidden) go(location.hash.replace(/^#/, "")); });
+  if (!token) return showLogin(loginError);
+  try { const o = await api("/api/overview"); me = o.me; paintMe(); $("#login").hidden = true; $("#shell").hidden = false; await go(wanted || "overview"); }
+  catch (e) { if (token) showLogin(e.message); }
+}
+init();
+</script>
+</body>
+</html>
