@@ -481,7 +481,8 @@
       height: calc(100vh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       height: calc(100dvh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
     aside .brand, aside .side-foot { flex: none; }
-    aside nav { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    aside nav { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    aside nav::-webkit-scrollbar { display: none; }
     aside nav button { flex: none; }
   }
   /* Short windows, such as a phone held sideways: tighter spacing leaves more room for tabs */
