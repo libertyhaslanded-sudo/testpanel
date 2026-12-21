@@ -1563,6 +1563,16 @@ VIEWS.audit = async () => {
   return [head("Audit log", "Live, updates every 5 seconds.", serverSelect(first.servers, px.guild, (v) => { px.guild = v; reload(); })), seg, kind, out];
 };
 
+/* Enter presses the main button below a field; in multi-line boxes it is Ctrl+Enter (Cmd+Enter on Mac) */
+$("#view").addEventListener("keydown", (e) => {
+  const f = e.target;
+  if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || f.form || !f.matches("input, textarea")) return;
+  if (f.tagName === "TEXTAREA" && !(e.ctrlKey || e.metaKey)) return;
+  const scope = f.closest("section") || $("#view");
+  const b = [...scope.querySelectorAll("button.btn.primary")].find((x) => f.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING);
+  if (b && !b.disabled) { e.preventDefault(); b.click(); }
+});
+
 init();
 </script>
 </body>
