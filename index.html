@@ -1303,8 +1303,9 @@ VIEWS.members = async () => {
       const res = await post("/api/mod/action", { guild_id: px.guild, user_id: m.id, action, duration: dur.value, reason: why.value });
       toast(res.ok ? "Done" : (res.error || "That did not go through"), !res.ok); if (res.ok) await show(); }, "sm danger");
     const img = el("img", { alt: "Profile card", style: "max-width:100%" }); if (m.card) img.src = m.card;
-    out.replaceChildren(img, el("p", { text: "@" + m.username + " · " + m.id + " · created " + stamp(m.created) + (m.joined ? " · joined " + stamp(m.joined) : " · not in server") + " · " + m.warns + " warnings" + (m.jailed ? " · jailed" : "") }),
-      el("p", { class: "muted", text: "Roles: " + (m.roles.join(", ") || "none") }), field("Duration", dur), field("Reason", why),
+    const roleBox = await memberRoles(m, show);
+    out.replaceChildren(img, el("h2", {}, styledName(m.name, m)), el("p", { text: "@" + m.username + " · " + m.id + " · created " + stamp(m.created) + (m.joined ? " · joined " + stamp(m.joined) : " · not in server") + " · " + m.warns + " warnings" + (m.jailed ? " · jailed" : "") }),
+      roleBox, field("Duration", dur), field("Reason", why),
       el("div", { class: "actions" }, act("warn", "Warn"), act("timeout", "Timeout"), act("untimeout", "Remove timeout"), act("jail", "Jail"), act("unjail", "Unjail"), act("kick", "Kick"), act("ban", "Ban")),
       section("Cases", "", m.cases.length ? el("ul", { class: "rows" }, m.cases.map(caseRow)) : empty("No cases.")));
   };
@@ -1354,7 +1355,8 @@ VIEWS.setup = async () => {
     if (!items.length || !(await confirmBox("Add " + items.length + " entries?", "To: " + target.selectedOptions[0].text, "Add", true))) return;
     const failed = []; for (const v of items) { try { await (words ? post("/api/blacklist", { word: v }) : post("/api/access/" + target.value, { user_id: v })); } catch (e) { failed.push(v + ": " + e.message); } report.textContent = "Working: " + v; }
     report.textContent = "Added " + (items.length - failed.length) + " of " + items.length + (failed.length ? "\n" + failed.join("\n") : ""); };
-  const num = (v) => el("input", { type: "number", value: v, min: 0 }), check = (v) => { const c = el("input", { type: "checkbox" }); c.checked = v; return c; };
+  const num = (v) => el("input", { type: "number", value: v, min: 0 }), check = (v) => toggle({ checked: v, label: "Setting", onChange: async () => {} });
+  const isOn = (t) => t.querySelector("input").checked;
   const on = check(s.alerts.on), rs = check(s.alerts.restart), lat = num(s.alerts.latency), joins = num(s.alerts.joins), hours = num(s.backup.hours), keep = num(s.backup.keep);
   const backup = (action, name) => post("/api/x/backup", { action, name });
   const files = s.files.map((name) => el("li", {}, el("div", { class: "grow name", text: name }),
@@ -1366,11 +1368,200 @@ VIEWS.setup = async () => {
     section("Bulk add", "Uses the same permission checks as adding one at a time.", field("List", target), bulk, el("p", {}, button("Add all", runBulk, "primary")), report),
     section("Alerts and backups", s.ntfy ? "Alerts go to your ntfy topic." : "Set NTFY_TOPIC in the bot's .env to receive alerts.", field("Alerts on", on), field("Alert on restart", rs), field("Latency limit (ms)", lat), field("Joins per minute that count as a spike", joins),
       field("Back up every (hours, 0 = off)", hours), field("Backups to keep", keep),
-      el("div", { class: "actions" }, button("Save", async () => { await post("/api/x/options", { alerts: { on: on.checked, restart: rs.checked, latency: lat.value, joins: joins.value }, backup: { hours: hours.value, keep: keep.value } }); toast("Saved"); }, "primary"),
+      el("div", { class: "actions" }, button("Save", async () => { await post("/api/x/options", { alerts: { on: isOn(on), restart: isOn(rs), latency: lat.value, joins: joins.value }, backup: { hours: hours.value, keep: keep.value } }); toast("Saved"); }, "primary"),
         button("Test alert", async () => { await post("/api/x/testalert"); toast("Sent"); }), button("Back up now", async () => { await backup("make"); reload(); }))),
     section("Backups", "Download and restore are for the bot owner only.", files.length ? el("ul", { class: "rows" }, files) : empty("No backups yet."))];
 };
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+/* ════════════ Chat and Roles ════════════ */
+Object.assign(ICONS, { chat: "M4 4h16v12H8l-4 4zM8 9h8M8 12h5", roles: "M20 12l-8 8-8-8V4h8zM8.5 8.5h.01" });
+TABS.push(["chat", "Chat"], ["roles", "Roles"]);
+/* A name with its role colour or gradient, followed by the role icon */
+function styledName(name, s) {
+  const b = el("b", { text: name }), c = s.colors || [];
+  if (c.length > 1) b.style.cssText = "background:linear-gradient(90deg," + [...c, c[0]].join(",") + ");-webkit-background-clip:text;background-clip:text;color:transparent";
+  else if (c.length) b.style.color = c[0];
+  const icon = !s.icon ? null : cdn(s.icon) ? el("img", { src: s.icon, alt: "", style: "width:1.1em;height:1.1em;vertical-align:-.2em;margin-left:.3em" }) : el("span", { text: " " + s.icon });
+  return el("span", {}, b, icon);
+}
+function richText(text) {
+  const parts = text.split(/(<a?:\w+:\d+>)/);
+  return el("div", { style: "white-space:pre-wrap" }, parts.map((p) => { const m = p.match(/^<(a?):(\w+):(\d+)>$/);
+    return m ? el("img", { src: "https://cdn.discordapp.com/emojis/" + m[3] + (m[1] ? ".gif" : ".webp") + "?size=48", alt: ":" + m[2] + ":", title: ":" + m[2] + ":", style: "width:1.4em;height:1.4em;vertical-align:-.35em" }) : p; }));
+}
+const EMOJI = "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 🤑 🤗 🤭 🤫 🤔 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 😌 😔 😪 😴 😷 🤒 🤢 🤮 🥵 🥶 🥴 😵 🤯 🤠 🥳 😎 🤓 😕 😟 🙁 😮 😲 😳 🥺 😨 😰 😥 😢 😭 😱 😖 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 💀 💩 🤡 👻 👽 🤖 👋 ✋ 👌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 👍 👎 ✊ 👊 👏 🙌 🤝 🙏 💪 👀 🧠 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💕 💯 💢 💥 💦 💨 🔥 ✨ ⭐ 🌟 ⚡ 🎉 🎊 🎁 🏆 🥇 🎮 🎲 🎯 🎵 🎶 📌 📣 🔔 🔒 🔑 🔨 ⚙️ 🛡️ ⚔️ 💣 💎 💰 ✅ ❌ ❓ ❗ ⚠️ 🚫 ⛔ ➕ ➖ 🔴 🟢 🔵 🟡 🍕 🍔 🍟 🍩 🍪 🎂 ☕ 🍺 🐶 🐱 🦊 🐻 🐼 🐸 🐵 🦁 🌚 🌝 🌈 ☀️ 🌙".split(" ");
+
+VIEWS.chat = async () => {
+  const d = await api("/api/x/channels?guild=" + px.guild); px.guild = d.guild_id;
+  if (!d.channels.some((c) => c.id === px.channel)) px.channel = d.channels[0] && d.channels[0].id;
+  const chan = options(d.channels, px.channel, { "aria-label": "Channel" });
+  const log = el("div", { class: "box", style: "height:58vh;overflow-y:auto;padding:1rem;margin:.8rem 0;border-radius:24px" });
+  const input = el("textarea", { rows: 2, maxlength: 2000, placeholder: "Message as the bot (Enter sends, Shift+Enter for a new line)" });
+  const file = el("input", { type: "file", hidden: true }), note = el("p", { class: "small muted" }), typing = el("p", { class: "small muted", "aria-live": "polite", style: "min-height:1.4em" });
+  const tray = el("div", { class: "box", hidden: true, style: "max-height:16rem;overflow-y:auto;padding:.8rem;margin-bottom:.6rem;border-radius:20px" });
+  let store_ = new Map(), shown = "", mode = null, loading = false, more = false, typedAt = 0;
+  const big = (node, title, fn) => el("button", { type: "button", title, class: "btn quiet sm", style: "margin:.15rem", onclick: fn }, node);
+  const pic = (u, size) => el("img", { src: u, alt: "", style: "width:" + size + ";height:" + size + ";object-fit:contain" });
+  const openEmoji = (pick) => { tray.hidden = false; tray.replaceChildren(big("Close", "Close", () => { tray.hidden = true; }),
+    el("div", {}, d.emojis.map((e) => big(pic(e.url, "1.6rem"), e.name, () => pick(e.code)))), el("div", {}, EMOJI.map((e) => big(e, e, () => pick(e))))); };
+  const openStickers = () => { tray.hidden = false; tray.replaceChildren(big("Close", "Close", () => { tray.hidden = true; }),
+    d.stickers.length ? el("div", {}, d.stickers.map((s) => big(s.url ? pic(s.url, "5rem") : s.name, s.name, () => { tray.hidden = true; sendMsg(s.id).catch((e) => toast(e.message, true)); })))
+      : empty("This server has no stickers.")); };
+  const setMode = (m) => { mode = m; note.replaceChildren(m ? el("span", { text: (m.type === "edit" ? "Editing your message " : "Replying to " + m.name + " ") }) : "", m ? button("Cancel", async () => { if (m.type === "edit") input.value = ""; setMode(null); }, "sm quiet") : ""); };
+  const act = async (action, message_id, text) => { await post("/api/x/chat/" + px.channel, { action, message_id, text }); await load(); };
+  const row = (m) => el("div", { style: "display:flex;gap:.7rem;margin-bottom:.9rem" }, avatar(m.avatar), el("div", { style: "min-width:0;flex:1;overflow-wrap:anywhere" },
+    m.reply ? el("div", { class: "small muted", text: "↪ " + m.reply }) : null,
+    el("div", {}, styledName(m.name, m), el("span", { class: "small muted", title: new Date(m.at * 1000).toString(),
+      text: (m.bot ? "  APP" : "") + "  " + new Date(m.at * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + (m.edited ? " (edited)" : "") + (m.pinned ? " · pinned" : "") })),
+    richText(m.text),
+    m.stickers.map((s) => s.url ? el("img", { src: s.url, alt: s.name, title: s.name, style: "display:block;width:9rem" }) : el("div", { class: "muted", text: "Sticker: " + s.name })),
+    m.files.map((f) => f.image && cdn(f.url) ? el("img", { src: f.url, alt: f.name, style: "display:block;max-width:min(100%,22rem);border-radius:14px" }) : el("a", { href: cdn(f.url), target: "_blank", rel: "noopener", text: f.name })),
+    el("div", { style: "display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.3rem" },
+      m.reactions.map((r) => { const b = button("", () => act("react", m.id, r.emoji), "sm " + (r.me ? "primary" : "quiet")); b.append(richText(r.emoji + " " + r.count)); return b; }),
+      button("Reply", async () => { setMode({ type: "reply", id: m.id, name: m.name }); input.focus(); }, "sm quiet"),
+      button("React", async () => openEmoji((e) => { tray.hidden = true; act("react", m.id, e).catch((x) => toast(x.message, true)); }), "sm quiet"),
+      m.mine ? button("Edit", async () => { setMode({ type: "edit", id: m.id }); input.value = m.raw; input.focus(); }, "sm quiet") : null,
+      button(m.pinned ? "Unpin" : "Pin", () => act("pin", m.id), "sm quiet"),
+      button("Delete", async () => { if (await confirmBox("Delete message?", m.text.slice(0, 200), "Delete", true)) { await act("delete", m.id); store_.delete(m.id); paint(); } }, "sm danger"))));
+  const ordered = () => [...store_.values()].sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
+  const paint = () => {
+    const list = ordered(), sig = px.channel + more + JSON.stringify(list); if (sig === shown) return;
+    const bottom = !shown || log.scrollHeight - log.scrollTop - log.clientHeight < 80; shown = sig;
+    let day = "";
+    log.replaceChildren(...(more ? [el("p", {}, button("Load older messages", older, "sm"))] : []), ...list.flatMap((m) => {
+      const k = new Date(m.at * 1000).toLocaleDateString([], { dateStyle: "full" }), sep = k !== day ? el("p", { class: "small muted", style: "text-align:center", text: k }) : null;
+      day = k; return [sep, row(m)].filter(Boolean); }));
+    if (bottom) requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+  };
+  const older = async () => {
+    const id = px.channel, first = ordered()[0]; if (!first) return;
+    const r = await api("/api/x/chat/" + id + "?before=" + first.id); if (id !== px.channel) return;
+    for (const m of r.messages) store_.set(m.id, m); more = r.more;
+    const h = log.scrollHeight, y = log.scrollTop; paint(); log.scrollTop = y + log.scrollHeight - h;
+  };
+  const load = async () => {
+    const id = px.channel; if (!id || loading) return; loading = true;
+    try {
+      const r = await api("/api/x/chat/" + id); if (id !== px.channel) return;
+      const fresh = !store_.size, from = r.messages.length ? BigInt(r.messages[0].id) : 0n;
+      for (const k of store_.keys()) if (BigInt(k) >= from) store_.delete(k);       // drops deleted messages in the live window
+      for (const m of r.messages) store_.set(m.id, m);
+      if (fresh) more = r.more;
+      typing.textContent = r.typing.length ? r.typing.slice(0, 3).join(", ") + (r.typing.length > 1 ? " are typing…" : " is typing…") : "";
+      paint();
+    } finally { loading = false; }
+  };
+  const sendMsg = async (sticker) => {
+    const f = new FormData(); f.append("action", mode && mode.type === "edit" && !sticker ? "edit" : "send"); f.append("text", sticker ? "" : input.value);
+    if (mode) f.append("message_id", mode.id);
+    if (sticker) f.append("sticker_id", sticker); else if (file.files[0]) f.append("file", file.files[0]);
+    await api("/api/x/chat/" + px.channel, { method: "POST", body: f });
+    if (!sticker) { input.value = ""; file.value = ""; attach.textContent = "Attach"; } setMode(null); typedAt = 0; await load();
+  };
+  const sendBtn = button("Send", () => sendMsg(), "primary");
+  const attach = button("Attach", async () => file.click(), "quiet");
+  file.addEventListener("change", () => { attach.textContent = file.files[0] ? file.files[0].name.slice(0, 24) : "Attach"; });
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!sendBtn.disabled) sendBtn.click(); } });
+  input.addEventListener("input", () => { if (input.value && Date.now() - typedAt > 8000 && !(mode && mode.type === "edit")) { typedAt = Date.now(); post("/api/x/chat/" + px.channel, { action: "typing" }).catch(() => {}); } });
+  chan.addEventListener("change", () => { px.channel = chan.value; store_ = new Map(); shown = ""; more = false; typing.textContent = ""; setMode(null); log.replaceChildren(); load().catch((e) => toast(e.message, true)); });
+  every(2500, () => load().catch(() => {}));
+  setTimeout(() => load().catch((e) => toast(e.message, true)), 50);
+  return [head("Chat", "Live view. You post as the bot.", serverSelect(d.servers, px.guild, (v) => { px.guild = v; reload(); })), chan, log, typing, note, tray, input,
+    el("div", { class: "actions" }, button("Emoji", async () => openEmoji((e) => { input.setRangeText(e, input.selectionStart, input.selectionEnd, "end"); input.focus(); })),
+      button("Stickers", async () => openStickers()), attach, file, sendBtn)];
+};
+
+VIEWS.roles = async () => {
+  const d = await api("/api/x/roles?guild=" + px.guild); px.guild = d.guild_id;
+  const editor = el("div");
+  const save = async (body) => { await post("/api/x/roles", { guild_id: px.guild, ...body }); toast("Done"); reload(); };
+  const open = (r) => {
+    const name = el("input", { type: "text", value: r.name, maxlength: 100 }), color = el("input", { type: "color", value: r.color });
+    const box = (on) => toggle({ checked: on, label: "Setting", onChange: async () => {} });
+    const isOn = (t) => t.querySelector("input").checked;
+    const hoist = box(r.hoist), mention = box(r.mentionable), perms = d.perms.map((p) => [p, box(r.perms.includes(p))]);
+    editor.replaceChildren(section(r.id ? "Edit " + r.name : "New role", "", r.everyone ? null : [field("Name", name), field("Colour", color), field("Show separately", hoist), field("Anyone can mention", mention)],
+      el("div", { class: "grid2" }, perms.map(([p, c]) => el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:.6rem" }, el("span", { text: p.replaceAll("_", " ") }), c))),
+      el("div", { class: "actions" }, button("Save", () => save({ action: r.id ? "edit" : "create", role_id: r.id, name: name.value, color: color.value, hoist: isOn(hoist), mentionable: isOn(mention), perms: perms.filter(([, c]) => isOn(c)).map(([p]) => p) }), "primary"))));
+    editor.scrollIntoView({ behavior: "smooth" });
+  };
+  const rows = d.roles.map((r) => el("li", {}, el("span", { style: "width:.8rem;height:.8rem;border-radius:50%;background:" + r.color }), el("div", { class: "grow" }, el("div", { class: "name" }, styledName(r.name, r)), el("div", { class: "sub", text: r.members + " members" })),
+    r.editable ? [r.everyone ? null : button("↑", () => save({ action: "up", role_id: r.id }), "sm quiet"), r.everyone ? null : button("↓", () => save({ action: "down", role_id: r.id }), "sm quiet"),
+      button("Edit", async () => open(r), "sm"), r.everyone ? null : button("Delete", async () => { if (await confirmBox("Delete " + r.name + "?", "This cannot be undone.", "Delete", true)) await save({ action: "delete", role_id: r.id }); }, "sm danger")] : el("span", { class: "small muted", text: "Locked" })));
+  return [head("Roles", "Create, edit, reorder and delete roles.", serverSelect(d.servers, px.guild, (v) => { px.guild = v; reload(); })),
+    el("p", {}, button("Create role", async () => open({ name: "new role", color: "#000000", perms: [], hoist: false, mentionable: false }), "primary")), editor, el("ul", { class: "rows" }, rows)];
+};
+
+/* Role controls for the Members page */
+async function memberRoles(m, refresh) {
+  if (me.level < 2 || !m.joined) return el("p", { class: "muted", text: "Roles: " + (m.roles.join(", ") || "none") });
+  const d = await api("/api/x/roles?guild=" + px.guild), has = new Set(m.role_ids);
+  const change = async (role_id, add) => { await post("/api/x/memberrole", { guild_id: px.guild, user_id: m.id, role_id, add }); toast("Done"); await refresh(); };
+  const mine = d.roles.filter((r) => has.has(r.id)), free = d.roles.filter((r) => !has.has(r.id) && r.editable && !r.everyone);
+  const pickRole = free.length ? options(free, free[0].id, { "aria-label": "Role to add" }) : null;
+  return section("Roles", "", el("div", { class: "actions" }, mine.map((r) => r.editable ? button(r.name + " ✕", () => change(r.id, false), "sm quiet") : el("span", { class: "small muted", text: r.name }))),
+    pickRole ? el("div", { class: "actions" }, pickRole, button("Add role", () => change(pickRole.value, true), "sm primary")) : null);
+}
+
+/* ════════════ Community and Audit log ════════════ */
+Object.assign(ICONS, { community: "M4 9h16v11H4zM4 9l2-4h12l2 4M12 5v15", audit: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4" });
+TABS.push(["community", "Community"], ["audit", "Audit log"]);
+const list_ = (items, none) => items.length ? el("ul", { class: "rows" }, items) : empty(none);
+const item = (title, sub, ...actions) => el("li", {}, el("div", { class: "grow" }, el("div", { class: "name", text: title }), el("div", { class: "sub", text: sub })), actions);
+
+VIEWS.community = async () => {
+  const d = await api("/api/x/community?guild=" + px.guild); px.guild = d.guild_id;
+  const run = async (body, ask) => { if (ask && !(await confirmBox(ask, "This happens on your server now.", "Yes", true))) return; await post("/api/x/community", { guild_id: px.guild, ...body }); toast("Done"); reload(); };
+  const txt = (type = "text", value = "") => el("input", { type, value });
+  const chan = () => options(d.channels, d.channels[0] && d.channels[0].id);
+  const gc = chan(), prize = txt(), mins = txt("number", 60), wins = txt("number", 1);
+  const pc = chan(), q = txt(), answers = el("textarea", { rows: 4, placeholder: "One answer per line" }), hours = txt("number", 24), multi = toggle({ checked: false, label: "Multiple answers", onChange: async () => {} });
+  const name = txt(), at = txt("datetime-local"), voice = options([{ id: "", name: "Somewhere else" }, ...d.voice], ""), place = txt(), desc = el("textarea", { rows: 2 });
+  return [head("Community", "Invites, giveaways, polls and events.", serverSelect(d.servers, px.guild, (v) => { px.guild = v; reload(); }), refreshBtn()),
+    section("Giveaways", "Winners are drawn within a minute of the end time.", field("Channel", gc), field("Prize", prize), field("Minutes", mins), field("Winners", wins),
+      el("p", {}, button("Start giveaway", () => run({ action: "give", channel_id: gc.value, prize: prize.value, minutes: mins.value, winners: wins.value }), "primary")),
+      list_(d.gives.map((g) => item(g.prize, g.entries + " entries · " + (g.ended ? g.winners.length + " winners drawn" : "ends " + stamp(g.ends)),
+        button(g.ended ? "Reroll" : "End now", () => run({ action: g.ended ? "give_reroll" : "give_end", id: g.id }, g.ended ? "Reroll winners?" : "End giveaway?"), "sm"))), "No giveaways yet.")),
+    section("Polls", "Native Discord polls.", field("Channel", pc), field("Question", q), field("Answers", answers), field("Hours", hours), setting("Multiple answers", "Let people pick more than one.", multi),
+      el("p", {}, button("Post poll", () => run({ action: "poll", channel_id: pc.value, question: q.value, answers: answers.value, hours: hours.value, multiple: multi.querySelector("input").checked }), "primary")),
+      list_(d.polls.map((p) => item(p.question, p.answers.map((a) => a.text + ": " + a.votes).join(" · ") + (p.ended ? " · ended" : ""), p.ended ? null : button("End", () => run({ action: "poll_end", id: p.mid }, "End poll?"), "sm"))), "No polls posted from the panel.")),
+    section("Events", "A location event lasts two hours.", field("Name", name), field("Starts", at), field("Voice or stage channel", voice), field("Location (if somewhere else)", place), field("Description", desc),
+      el("p", {}, button("Create event", () => run({ action: "event", name: name.value, at: at.value ? new Date(at.value).getTime() / 1000 : 0, voice_id: voice.value, location: place.value, description: desc.value }), "primary")),
+      list_(d.events.map((v) => item(v.name, stamp(v.at) + " · " + v.status + " · " + v.users + " interested",
+        v.status === "scheduled" ? [button("Start", () => run({ action: "event_start", id: v.id }, "Start event?"), "sm"), button("Cancel", () => run({ action: "event_cancel", id: v.id }, "Cancel event?"), "sm danger")]
+          : v.status === "active" ? button("End", () => run({ action: "event_end", id: v.id }, "End event?"), "sm") : null)), "No events.")),
+    section("Invites", "", d.invites === null ? el("p", { class: "notice", text: "The bot needs the Manage Server permission to read invites." })
+      : list_(d.invites.map((i) => item(i.code + " · " + i.uses + " uses", "by " + i.by + " · #" + i.channel, button("Revoke", () => run({ action: "invite_delete", id: i.code }, "Revoke " + i.code + "?"), "sm danger"))), "No invites.")),
+    section("Recent joins", "Tracked from now on.", list_(d.joins.map((j) => item(j.name, (j.code ? "invite " + j.code + " from " + j.by : "invite unknown") + " · " + stamp(j.at))), "No joins recorded yet."))];
+};
+
+VIEWS.audit = async () => {
+  const first = await api("/api/x/audit?guild=" + px.guild); px.guild = first.guild_id;
+  let tab = "log", seen = new Map(), deleted = first.deleted, shown = "", more = first.entries.length === 50, loading = false;
+  const kind = options([{ id: "", name: "All actions" }, ...first.actions.map((a) => ({ id: a, name: a.replaceAll("_", " ") }))], "", { "aria-label": "Action" });
+  const out = el("div"), seg = el("div", { class: "seg", role: "group", "aria-label": "Log type" });
+  const url = () => "/api/x/audit?guild=" + px.guild + "&action=" + kind.value;
+  const entry = (x) => el("li", {}, avatar(x.avatar), el("div", { class: "grow", style: "overflow-wrap:anywhere" }, el("div", { class: "name", text: x.user + " · " + x.action + (x.target ? " · " + x.target : "") }),
+    el("div", { class: "sub", text: new Date(x.at * 1000).toLocaleString() + (x.reason ? " · " + x.reason : "") }), x.changes.map((c) => el("div", { class: "small muted", text: c }))));
+  const gone = (x) => el("li", {}, el("div", { class: "grow", style: "overflow-wrap:anywhere" }, el("div", { class: "name", text: x.kind + " · " + x.name + " in #" + x.channel }),
+    el("div", { class: "sub", text: new Date(x.at * 1000).toLocaleString() }), el("div", { style: "white-space:pre-wrap", text: (x.kind === "Edited" ? "Before: " + x.text + "\nAfter: " + x.after : x.text) }),
+    x.files.length ? el("div", { class: "small muted", text: "Files: " + x.files.join(", ") }) : null));
+  const paint = () => {
+    segmented(seg, [["log", "Audit log"], ["gone", "Deleted and edited"]], tab, (v) => { tab = v; paint(); });
+    const items = tab === "log" ? [...seen.values()].sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? 1 : -1)) : deleted;
+    const sig = tab + more + JSON.stringify(items); if (sig === shown) return; shown = sig; kind.hidden = tab !== "log";
+    out.replaceChildren(list_(items.map(tab === "log" ? entry : gone), tab === "log" ? "No entries." : "Nothing recorded yet."));
+    if (tab === "log" && more) out.append(el("p", {}, button("Load older", async () => { const r = await api(url() + "&before=" + items[items.length - 1].id); for (const x of r.entries) seen.set(x.id, x); more = r.entries.length === 50; paint(); })));
+  };
+  const load = async () => { if (loading) return; loading = true; const k = kind.value;
+    try { const r = await api(url()); if (k !== kind.value) return; for (const x of r.entries) seen.set(x.id, x); deleted = r.deleted; paint(); } finally { loading = false; } };
+  for (const x of first.entries) seen.set(x.id, x);
+  kind.addEventListener("change", () => { seen = new Map(); shown = ""; out.replaceChildren(); loading = false; load().then(() => { more = seen.size === 50; paint(); }).catch((e) => toast(e.message, true)); });
+  every(5000, () => load().catch(() => {}));
+  setTimeout(paint, 30);
+  return [head("Audit log", "Live, updates every 5 seconds.", serverSelect(first.servers, px.guild, (v) => { px.guild = v; reload(); })), seg, kind, out];
+};
 
 init();
 </script>
