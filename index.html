@@ -1609,22 +1609,90 @@ TABS.push(["community", "Community"], ["audit", "Audit log"]);
 const list_ = (items, none) => items.length ? el("ul", { class: "rows" }, items) : empty(none);
 const item = (title, sub, ...actions) => el("li", {}, el("div", { class: "grow" }, el("div", { class: "name", text: title }), el("div", { class: "sub", text: sub })), actions);
 
+/* A list row with a button that shows who took part, underneath it */
+function withPeople(row, kind, id) {
+  let panel = null;
+  const b = button("Participants", async () => {
+    if (panel) { panel.remove(); panel = null; b.textContent = "Participants"; return; }
+    const r = await api("/api/x/community/entrants?guild=" + px.guild + "&kind=" + kind + "&id=" + id);
+    panel = el("li", { style: "display:block;max-height:20rem;overflow-y:auto" }, r.groups.map((g) => el("div", {}, el("h3", { class: "group-title", text: g.label + " (" + g.total + ")" }),
+      g.people.length ? el("ul", { style: "list-style:none;margin:0;padding:0" }, g.people.map((u) => el("li", { style: "display:flex;gap:.7rem;align-items:center;padding:.35rem 0" }, userCells(u), u.winner ? el("span", { class: "tag red", text: "Winner" }) : null)))
+        : el("p", { class: "muted small", text: "Nobody yet." }))));
+    row.after(panel); b.textContent = "Hide";
+  }, "sm quiet");
+  row.style.flexWrap = "wrap"; row.querySelector(".grow").style.flex = "1 1 14rem";      // buttons drop below on narrow screens
+  row.append(b); return row;
+}
+/* How the giveaway card will look in Discord, redrawn as the form changes */
+function giveawayPreview(read) {
+  const box = el("div", { "aria-label": "Giveaway preview", style: "background:#1a1a1e;color:#dbdee1;border-radius:16px;padding:.9rem;margin-bottom:1rem;max-width:32rem;overflow-wrap:anywhere" });
+  const tag = (t) => el("span", { style: "background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:4px;padding:0 .2rem;margin-right:.25rem", text: t });
+  const when = (t) => new Date(t * 1000).toLocaleString([], { dateStyle: "long", timeStyle: "short" });
+  const image = (src, style) => { const i = el("img", { src, alt: "", style }); i.addEventListener("error", () => i.replaceWith(el("div", { style: "color:#f0848a;font-size:.8rem", text: "Image link did not load" }))); return i; };
+  let last = "";
+  return { box, paint: () => {
+    const v = read(), sig = JSON.stringify(v); if (sig === last) return; last = sig;
+    const line = (label, ...value) => el("div", {}, el("b", { text: label + " " }), ...value);
+    box.replaceChildren(
+      el("div", { style: "margin-bottom:.4rem" }, v.pings.map(tag)),
+      el("div", { style: "border:1px solid #34353b;border-radius:10px;padding:.9rem" },
+        el("div", { style: "display:flex;gap:.8rem;align-items:flex-start" }, el("div", { style: "flex:1;min-width:0" },
+          el("div", { style: "font-size:1.35rem;font-weight:700;margin-bottom:.3rem", text: v.prize || "Your prize" }),
+          v.desc ? el("div", { style: "white-space:pre-wrap", text: v.desc }) : null,
+          line("Started:", when(v.starts)), line("Ends:", v.ends > v.starts ? when(v.ends) : "Pick a time after the start"),
+          line("Hosted by:", tag("@" + v.host)), line("Winners:", String(v.winners || 1))),
+          v.image ? image(v.image, "width:5.5rem;height:5.5rem;object-fit:cover;border-radius:8px") : null),
+        v.banner ? image(v.banner, "display:block;width:100%;border-radius:8px;margin-top:.6rem") : null,
+        el("hr", { style: "border:0;border-top:1px solid #34353b;margin:.8rem 0" }),
+        el("span", { style: "display:inline-block;background:#5865f2;color:#fff;border-radius:8px;padding:.3rem .9rem;font-weight:600;font-size:.9rem", text: "🎉 Enter · 0 entries" }),
+        v.footer ? el("div", { style: "color:#949ba4;font-size:.8rem;margin-top:.5rem", text: v.footer }) : null));
+  } };
+}
+
 VIEWS.community = async () => {
   const d = await api("/api/x/community?guild=" + px.guild); px.guild = d.guild_id;
   const run = async (body, ask) => { if (ask && !(await confirmBox(ask, "This happens on your server now.", "Yes", true))) return; await post("/api/x/community", { guild_id: px.guild, ...body }); toast("Done"); reload(); };
   const txt = (type = "text", value = "") => el("input", { type, value });
   const chan = () => options(d.channels, d.channels[0] && d.channels[0].id);
   const gc = chan(), prize = txt(), mins = txt("number", 60), wins = txt("number", 1);
+  const gdesc = el("textarea", { rows: 2, maxlength: 1000 }), gimg = el("input", { type: "text", placeholder: "https://..." });
+  const gping = options([{ id: "", name: "None" }, { id: "here", name: "@here" }, { id: "everyone", name: "@everyone" }], "");
+  const proles = new Set(), pusers = new Map(), userChips = el("div", { class: "chips", style: "margin:.4rem 0 .8rem" });
+  const roleChips = el("div", { class: "chips", style: "margin-bottom:.8rem;max-height:9rem;overflow-y:auto" }, d.roles.map((r) => {
+    const c = el("button", { type: "button", class: "chip", "aria-pressed": "false", text: "@" + r.name, onclick: () => { proles.has(r.id) ? proles.delete(r.id) : proles.add(r.id); c.setAttribute("aria-pressed", String(proles.has(r.id))); } });
+    return c; }));
+  const who = picker("give-ping-user", "Ping people", { guild: () => px.guild });
+  const drawUsers = () => userChips.replaceChildren(...[...pusers.values()].map((u) => el("button", { type: "button", class: "chip", "aria-label": "Remove " + u.name, text: u.name + "  x", onclick: () => { pusers.delete(u.id); drawUsers(); } })));
+  const addUser = button("Add person", async () => { const u = who.get(); if (!u) throw new Error("Choose a user first."); pusers.set(u.id, u); who.clear(); drawUsers(); }, "sm");
+  const gstart = txt("datetime-local"), gend = txt("datetime-local"), gbanner = el("input", { type: "text", placeholder: "https://..." }), gfoot = el("input", { type: "text", maxlength: 200 });
+  const host = picker("give-host", "Host (leave empty for yourself)", { guild: () => px.guild });
+  const unix = (i) => (i.value ? new Date(i.value).getTime() / 1000 : 0);
+  const pre = giveawayPreview(() => {
+    const starts = unix(gstart) || Math.floor(Date.now() / 60000) * 60, h = host.get();
+    return { prize: prize.value.trim(), desc: gdesc.value.trim(), winners: wins.value, starts, ends: unix(gend) || starts + (Number(mins.value) || 0) * 60,
+      host: h ? h.name : me.name, image: gimg.value.startsWith("https://") ? gimg.value : "", banner: gbanner.value.startsWith("https://") ? gbanner.value : "", footer: gfoot.value.trim(),
+      pings: [gping.value && "@" + gping.value, ...d.roles.filter((r) => proles.has(r.id)).map((r) => "@" + r.name), ...[...pusers.values()].map((u) => "@" + u.name)].filter(Boolean) };
+  });
+  pre.paint();
   const pc = chan(), q = txt(), answers = el("textarea", { rows: 4, placeholder: "One answer per line" }), hours = txt("number", 24), multi = toggle({ checked: false, label: "Multiple answers", onChange: async () => {} });
   const name = txt(), at = txt("datetime-local"), voice = options([{ id: "", name: "Somewhere else" }, ...d.voice], ""), place = txt(), desc = el("textarea", { rows: 2 });
-  return [head("Community", "Invites, giveaways, polls and events.", serverSelect(d.servers, px.guild, (v) => { px.guild = v; reload(); }), refreshBtn()),
-    section("Giveaways", "Winners are drawn within a minute of the end time.", field("Channel", gc), field("Prize", prize), field("Minutes", mins), field("Winners", wins),
-      el("p", {}, button("Start giveaway", () => run({ action: "give", channel_id: gc.value, prize: prize.value, minutes: mins.value, winners: wins.value }), "primary")),
-      list_(d.gives.map((g) => item(g.prize, g.entries + " entries · " + (g.ended ? g.winners.length + " winners drawn" : "ends " + stamp(g.ends)),
-        button(g.ended ? "Reroll" : "End now", () => run({ action: g.ended ? "give_reroll" : "give_end", id: g.id }, g.ended ? "Reroll winners?" : "End giveaway?"), "sm"))), "No giveaways yet.")),
+  const page = [head("Community", "Invites, giveaways, polls and events.", serverSelect(d.servers, px.guild, (v) => { px.guild = v; reload(); }), refreshBtn()),
+    section("Giveaways", "Winners are drawn within a minute of the end time.", field("Channel", gc), field("Prize", prize), field("Winners", wins), field("Start (leave empty to start now)", gstart), field("End (leave empty to use minutes)", gend), field("Minutes", mins), el("div", { style: "margin-bottom:.8rem" }, host.root), field("Description (optional)", gdesc), field("Thumbnail image or GIF link (optional)", gimg), field("Large banner image link (optional)", gbanner), field("Footer text (optional)", gfoot),
+      field("Ping", gping), el("span", { class: "lbl", text: "Ping roles" }), d.roles.length ? roleChips : el("p", { class: "muted small", text: "This server has no roles." }),
+      who.root, el("p", {}, addUser), userChips, el("span", { class: "lbl", text: "Preview" }), pre.box,
+      el("p", {}, button("Start giveaway", () => run({ action: "give", channel_id: gc.value, prize: prize.value, minutes: mins.value, winners: wins.value, description: gdesc.value, image: gimg.value, ping: gping.value, ping_roles: [...proles], ping_users: [...pusers.keys()],
+        starts: unix(gstart), ends: unix(gend), banner: gbanner.value, footer: gfoot.value, host_id: host.get() ? host.get().id : "" },
+        gping.value || proles.size || pusers.size ? "Start giveaway and send pings?" : ""), "primary")),
+      list_(d.gives.map((g) => withPeople(item(g.prize, g.pending ? "scheduled for " + stamp(g.starts) : g.entries + " entries · " + (g.ended ? g.winners.length + " winners drawn" : "ends " + stamp(g.ends)),
+        g.ended ? null : button("Postpone", async () => {
+          const v = await askText({ title: "Postpone " + g.prize, label: g.pending ? "Start and end later by" : "Add time before it ends", placeholder: "30m, 2h or 1d", ok: "Postpone" }); if (v === null) return;
+          const m = v.match(/^(\d+)\s*([mhd]?)$/i); if (!m) throw new Error("Enter a time like 30m, 2h or 1d.");
+          await run({ action: "give_delay", id: g.id, minutes: m[1] * ({ h: 60, d: 1440 }[m[2].toLowerCase()] || 1) });
+        }, "sm"),
+        button(g.pending ? "Cancel" : g.ended ? "Reroll" : "End now", () => run({ action: g.ended ? "give_reroll" : "give_end", id: g.id }, g.pending ? "Cancel this giveaway?" : g.ended ? "Reroll winners?" : "End giveaway?"), "sm")), "give", g.id)), "No giveaways yet.")),
     section("Polls", "Native Discord polls.", field("Channel", pc), field("Question", q), field("Answers", answers), field("Hours", hours), setting("Multiple answers", "Let people pick more than one.", multi),
       el("p", {}, button("Post poll", () => run({ action: "poll", channel_id: pc.value, question: q.value, answers: answers.value, hours: hours.value, multiple: multi.querySelector("input").checked }), "primary")),
-      list_(d.polls.map((p) => item(p.question, p.answers.map((a) => a.text + ": " + a.votes).join(" · ") + (p.ended ? " · ended" : ""), p.ended ? null : button("End", () => run({ action: "poll_end", id: p.mid }, "End poll?"), "sm"))), "No polls posted from the panel.")),
+      list_(d.polls.map((p) => withPeople(item(p.question, p.answers.map((a) => a.text + ": " + a.votes).join(" · ") + (p.ended ? " · ended" : ""), p.ended ? null : button("End", () => run({ action: "poll_end", id: p.mid }, "End poll?"), "sm")), "poll", p.mid)), "No polls posted from the panel.")),
     section("Events", "A location event lasts two hours.", field("Name", name), field("Starts", at), field("Voice or stage channel", voice), field("Location (if somewhere else)", place), field("Description", desc),
       el("p", {}, button("Create event", () => run({ action: "event", name: name.value, at: at.value ? new Date(at.value).getTime() / 1000 : 0, voice_id: voice.value, location: place.value, description: desc.value }), "primary")),
       list_(d.events.map((v) => item(v.name, stamp(v.at) + " · " + v.status + " · " + v.users + " interested",
@@ -1633,6 +1701,9 @@ VIEWS.community = async () => {
     section("Invites", "", d.invites === null ? el("p", { class: "notice", text: "The bot needs the Manage Server permission to read invites." })
       : list_(d.invites.map((i) => item(i.code + " · " + i.uses + " uses", "by " + i.by + " · #" + i.channel, button("Revoke", () => run({ action: "invite_delete", id: i.code }, "Revoke " + i.code + "?"), "sm danger"))), "No invites.")),
     section("Recent joins", "Tracked from now on.", list_(d.joins.map((j) => item(j.name, (j.code ? "invite " + j.code + " from " + j.by : "invite unknown") + " · " + stamp(j.at))), "No joins recorded yet."))];
+  const give = page[1];         // the giveaways section: any change in it redraws the preview
+  for (const ev of ["input", "change", "click", "keyup"]) give.addEventListener(ev, () => setTimeout(pre.paint, 0));
+  return page;
 };
 
 VIEWS.audit = async () => {
