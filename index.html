@@ -574,6 +574,71 @@
   .mu-ph svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: var(--muted); stroke-width: 1.7; }
   .mu-item .grow { flex: 1 1 10rem; min-width: 0; } .mu-item .name, .mu-item .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mu-acts { display: flex; gap: .35rem; margin-left: auto; }
+  .mu-lib { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: 0 1.5rem; align-items: start; margin-top: 1.2rem; }
+  .mu-lib > * { min-width: 0; } .mu-lib .mu-qhead h2 { margin-right: auto; }
+  /* ── Lyrics ── */
+  .ly-home { margin-bottom: 1.2rem; }
+  .ly { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; height: clamp(27rem, 72vh, 44rem); border-radius: 34px; color: #fff; background: #1c1c22; box-shadow: 0 24px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font); }
+  .ly-bg { position: absolute; inset: -30%; z-index: -2; background: center / cover no-repeat; filter: blur(60px) saturate(2); animation: ly-drift 38s ease-in-out infinite alternate; }
+  .ly.still .ly-bg { animation-play-state: paused; }
+  @keyframes ly-drift { from { transform: rotate(0deg) scale(1); } 50% { transform: rotate(14deg) scale(1.18) translate3d(4%, -3%, 0); } to { transform: rotate(-12deg) scale(1.08) translate3d(-4%, 3%, 0); } }
+  .ly::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(14,14,20,.45), rgba(14,14,20,.68)); }
+  .ly-head { display: flex; align-items: center; gap: .75rem; padding: 1.1rem 1.25rem .4rem; }
+  .ly-head img { width: 2.9rem; height: 2.9rem; border-radius: 9px; object-fit: cover; flex: none; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+  .ly-song { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
+  .ly-song b, .ly-song span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ly-song span { color: rgba(255,255,255,.65); font-size: .9rem; }
+  .ly-glass { border: 0; border-radius: 999px; min-height: 2rem; padding: .3rem .8rem; font-family: inherit; font-size: .8rem; font-weight: 600; line-height: 1.2; color: #fff; cursor: pointer; white-space: nowrap; background: rgba(255,255,255,.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 .5px rgba(255,255,255,.12);
+    -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8); transition: transform .2s cubic-bezier(.3,1.5,.5,1), background .2s ease; -webkit-tap-highlight-color: transparent; }
+  .ly-glass:hover { background: rgba(255,255,255,.22); } .ly-glass:active { transform: scale(.9); }
+  .ly-glass.ly-round { width: 2.3rem; height: 2.3rem; padding: 0; flex: none; font-size: 1rem; }
+  .ly-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2.5rem 1.25rem 55%; scrollbar-width: none; container-type: inline-size;
+    -webkit-mask-image: linear-gradient(transparent, #000 2.8rem, #000 calc(100% - 4.5rem), transparent); mask-image: linear-gradient(transparent, #000 2.8rem, #000 calc(100% - 4.5rem), transparent); }
+  .ly-scroll::-webkit-scrollbar { display: none; }
+  .ly-line { display: block; width: 100%; margin: 0; padding: .55rem .5rem; border: 0; border-radius: 14px; background: none; color: #fff; text-align: left; font-family: inherit; font-size: clamp(1.45rem, 7.2cqi, 2.1rem); font-weight: 800; line-height: 1.22; letter-spacing: -.015em; overflow-wrap: anywhere;
+    transform-origin: left center; transform: scale(.95); opacity: .34; filter: blur(calc(var(--far, 1) * .7px));
+    transition: transform .55s cubic-bezier(.3,1.25,.45,1), opacity .45s ease, filter .45s ease, background .2s ease; -webkit-tap-highlight-color: transparent; }
+  button.ly-line { cursor: pointer; } @media (hover: hover) { button.ly-line:hover { background: rgba(255,255,255,.08); opacity: .7; filter: none; } button.ly-line.on:hover { opacity: 1; } }
+  .ly-line.on { opacity: 1; transform: scale(1); filter: none; }
+  .ly-line.past { opacity: .26; }
+  .ly-scroll.free .ly-line:not(.on) { filter: none; opacity: .55; }
+  .ly-line.alt { text-align: right; transform-origin: right center; }
+  .ly-line.rtl { direction: rtl; text-align: right; transform-origin: right center; }
+  .ly-line.rtl.alt { text-align: left; transform-origin: left center; }
+  .ly-main { display: block; } .ly-back { display: block; margin-top: .2rem; font-size: .66em; font-weight: 700; opacity: .75; }
+  .ly-w { display: inline-block; white-space: nowrap; }
+  .ly-s { display: inline-block; white-space: pre; --p: 0; transition: transform .5s cubic-bezier(.25,.8,.4,1); }
+  .ly-line.on .ly-s { color: transparent; -webkit-background-clip: text; background-clip: text; padding: .08em 0; margin: -.08em 0;
+    background-image: linear-gradient(90deg, #fff calc(var(--p) * 130% - 30%), rgba(255,255,255,.36) calc(var(--p) * 130%)); }
+  .ly-line.rtl.on .ly-s { background-image: linear-gradient(270deg, #fff calc(var(--p) * 130% - 30%), rgba(255,255,255,.36) calc(var(--p) * 130%)); }
+  .ly-line.on .ly-s.sung { transform: translateY(-.05em); }
+  .ly-gap { display: flex; gap: .42em; align-items: center; height: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; opacity: 0; filter: none; transition: height .45s cubic-bezier(.3,1.1,.45,1), opacity .35s ease; }
+  .ly-gap.on { height: 2.6rem; opacity: 1; }
+  .ly-gap i { width: .48em; height: .48em; border-radius: 50%; background: #fff; opacity: .25; animation: ly-breathe 2.4s ease-in-out infinite; }
+  .ly.still .ly-gap i { animation-play-state: paused; }
+  @keyframes ly-breathe { 50% { transform: scale(1.3); } }
+  .ly-scroll.plain { padding-top: 1.5rem; padding-bottom: 4rem; }
+  .ly-scroll.plain .ly-line { opacity: .92; filter: none; transform: none; font-size: clamp(1.15rem, 5cqi, 1.5rem); font-weight: 700; padding-top: .25rem; padding-bottom: .25rem; }
+  .ly-scroll.plain .ly-line.empty { height: 1.2rem; }
+  .ly-scroll.note { display: grid; place-items: center; padding: 1.5rem; }
+  .ly-note { text-align: center; display: grid; gap: .6rem; justify-items: center; max-width: 22rem; overflow-wrap: anywhere; }
+  .ly-note p { margin: 0; font-size: 1.4rem; font-weight: 800; } .ly-note p.ly-small { font-size: .88rem; font-weight: 500; color: rgba(255,255,255,.65); }
+  .ly-foot { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; padding: .5rem 1.25rem 1.05rem; }
+  .ly-credit { margin-right: auto; font-size: .76rem; font-weight: 600; color: rgba(255,255,255,.7); }
+  .ly-foot .ly-glass:first-of-type { margin-left: auto; }
+  .ly-sync { display: flex; align-items: center; gap: .35rem; } .ly-sync .ly-glass { width: 2rem; padding: 0; font-size: 1.05rem; }
+  .ly-off { min-width: 3.4rem; text-align: center; font-size: .76rem; font-weight: 600; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.7); }
+  .ly-credit[hidden], .ly-sync[hidden], .ly-glass[hidden] { display: none; }
+  .ly-transport { display: none; }
+  dialog.ly-dlg { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: #1c1c22; overflow: hidden; }
+  .ly-dlg .ly { height: 100%; border-radius: 0; padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
+  .ly-dlg .ly > :not(.ly-bg) { width: 100%; max-width: 48rem; margin-left: auto; margin-right: auto; }
+  .ly-dlg .ly-line { font-size: clamp(1.7rem, 7cqi, 3rem); }
+  .ly-dlg .ly-transport { display: grid; gap: .4rem; padding: 0 1.25rem 1rem; }
+  .ly-progress { height: 5px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.22); }
+  .ly-progress i { display: block; height: 100%; background: rgba(255,255,255,.85); transform-origin: left; transform: scaleX(0); }
+  @media (prefers-reduced-motion: reduce) { .ly-bg, .ly-gap i { animation: none; } .ly-line, .ly-s, .ly-gap, .ly-glass { transition: none; } .ly-line { filter: none; transform: none; } .ly-line.on .ly-s.sung { transform: none; } }
   /* ── Economy and health ── */
   .eco-gamble { margin-top: .8rem; }
   .eco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
@@ -591,9 +656,51 @@
   .hl-sum b { font-size: 1.15rem; }
   .hl-err { margin: 0; font: .8rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9rem; overflow: auto; }
   @media (prefers-reduced-motion: reduce) { .np-stage, .np-btn, .np-bar span { transition: none; } }
+  /* ── Start-up and sign-in transitions ── */
+  #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: var(--bg); color: var(--ink);
+    transition: opacity .55s ease, visibility 0s linear .55s; animation: sp-failsafe 0s 15s forwards; }
+  @keyframes sp-failsafe { to { visibility: hidden; opacity: 0; } }
+  .sp-glow { position: absolute; width: 85vmax; height: 85vmax; border-radius: 50%; opacity: .34; }
+  .sp-glow.a { left: -30vmax; top: -38vmax; background: radial-gradient(closest-side, var(--signal), transparent); animation: sp-float 7s ease-in-out infinite alternate; }
+  .sp-glow.b { right: -34vmax; bottom: -42vmax; background: radial-gradient(closest-side, #5e5ce6, transparent); animation: sp-float 8s ease-in-out infinite alternate-reverse; }
+  @keyframes sp-float { to { transform: translate3d(8vmax, 6vmax, 0) scale(1.12); } }
+  .sp-card { position: relative; display: grid; justify-items: center; gap: .7rem; min-width: min(17rem, 80vw); padding: 2.2rem 2.4rem 1.8rem; border-radius: 36px; text-align: center;
+    background: color-mix(in srgb, var(--ink) 6%, transparent); box-shadow: 0 30px 80px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
+    -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); animation: sp-in .7s cubic-bezier(.22,1.2,.36,1) both;
+    transition: transform .55s cubic-bezier(.4,0,.2,1), filter .55s ease; }
+  @keyframes sp-in { from { opacity: 0; transform: translateY(14px) scale(.92); } }
+  .sp-card strong { font-size: 1.5rem; font-weight: 800; letter-spacing: -.01em; }
+  #sp-text { color: var(--muted); font-size: .9rem; }
+  .sp-bar { width: 9rem; height: 4px; margin-top: .5rem; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+  .sp-bar i { display: block; width: 40%; height: 100%; border-radius: inherit; background: var(--ink); animation: sp-load 1.15s cubic-bezier(.45,0,.55,1) infinite; }
+  @keyframes sp-load { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  #splash.go { opacity: 0; visibility: hidden; pointer-events: none; }
+  #splash.go .sp-card { transform: scale(1.08); filter: blur(10px); }
+  /* The page settles into place behind it. These classes are removed afterwards. */
+  body.in-shell aside { animation: in-side .7s cubic-bezier(.22,1,.36,1) both; }
+  body.in-shell #view > * { animation: in-up .75s cubic-bezier(.22,1.12,.36,1) both; animation-delay: .34s; }
+  body.in-shell #view > *:nth-child(1) { animation-delay: .06s; } body.in-shell #view > *:nth-child(2) { animation-delay: .13s; }
+  body.in-shell #view > *:nth-child(3) { animation-delay: .2s; } body.in-shell #view > *:nth-child(4) { animation-delay: .27s; }
+  body.in-login #login .inner { animation: in-up .8s cubic-bezier(.22,1.15,.36,1) both; animation-delay: .08s; }
+  @keyframes in-up { from { opacity: 0; transform: translateY(22px) scale(.975); } to { opacity: 1; transform: none; } }
+  @keyframes in-side { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 52rem) { @keyframes in-side { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } } }
+  #login, #shell { transition: opacity .3s ease, transform .3s ease; }
+  body.leaving #login { opacity: 0; transform: scale(1.03); }
+  @media (prefers-reduced-motion: reduce) { #splash .sp-card, #splash .sp-glow, .sp-bar i { animation: none; } #splash.go .sp-card { transform: none; filter: none; } body.in-shell aside, body.in-shell #view > *, body.in-login #login .inner { animation: none; } }
 </style>
 </head>
 <body>
+
+<div id="splash" role="status">
+  <i class="sp-glow a" aria-hidden="true"></i><i class="sp-glow b" aria-hidden="true"></i>
+  <div class="sp-card">
+    <span class="barcode" aria-hidden="true"></span>
+    <strong>Agent-47</strong>
+    <span id="sp-text">Starting…</span>
+    <span class="sp-bar" aria-hidden="true"><i></i></span>
+  </div>
+</div>
 
 <main id="login" hidden>
   <div class="inner">
@@ -705,8 +812,28 @@ function bytes(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math
 const LEVELS = { 3: "Bot owner", 2: "Super owner", 1: "Owner" };
 
 /* ── API ── */
+/* The launch screen fades away once there is something to show, then the page eases in. */
+const shownAt = performance.now();
+let enterTimer = 0;
+function enter(kind) {
+  const b = document.body; clearTimeout(enterTimer); b.classList.remove("in-shell", "in-login", "leaving"); $("#view").classList.remove("enter");
+  void b.offsetWidth; b.classList.add(kind);
+  enterTimer = setTimeout(() => b.classList.remove(kind), 1700);
+}
+async function reveal(kind, greeting) {
+  const sp = $("#splash");
+  if (sp && !sp.dataset.done) {
+    sp.dataset.done = "1";
+    if (greeting) $("#sp-text").textContent = greeting;
+    const hold = reducedMotion ? 0 : Math.max(greeting ? 750 : 0, 800 - (performance.now() - shownAt));     // never just a flicker
+    await new Promise((r) => setTimeout(r, hold));
+    sp.classList.add("go"); setTimeout(() => sp.remove(), 700);
+  }
+  enter(kind);
+}
 function showLogin(msg) {
   clearTimers(); $("#shell").hidden = true; $("#login").hidden = false;
+  reveal("in-login");
   if (API_BASE.includes("YOUR-TUNNEL-DOMAIN")) msg = "Set API_BASE at the top of this page's script to your tunnel address first.";
   const b = $("#login-msg"); b.hidden = !msg; b.textContent = msg || "";
   setTimeout(() => { if (!$("#login").hidden) $("#signin").focus(); }, 60);      // Enter signs in
@@ -1413,11 +1540,19 @@ async function init() {
   const wanted = (h.has("token") || h.has("error")) ? "" : location.hash.replace(/^#/, "");
   if (h.has("token") || h.has("error")) history.replaceState(null, "", location.pathname + location.search);
   token = h.get("token") || store.get(TOKEN_KEY); if (h.get("token")) store.set(TOKEN_KEY, token);
-  $("#signin").addEventListener("click", () => { location.href = API_BASE + "/auth/login"; });
+  $("#signin").addEventListener("click", () => { document.body.classList.add("leaving"); setTimeout(() => { location.href = API_BASE + "/auth/login"; }, reducedMotion ? 0 : 280); });
+  window.addEventListener("pageshow", () => document.body.classList.remove("leaving"));      // coming back with the Back button
   $("#signout").addEventListener("click", () => signOut(""));
   window.addEventListener("hashchange", () => { if (!$("#shell").hidden) go(location.hash.replace(/^#/, "")); });
   if (!token) return showLogin(loginError);
-  try { const o = await api("/api/overview"); me = o.me; paintMe(); $("#login").hidden = true; $("#shell").hidden = false; await go(wanted || "overview"); }
+  const signedIn = !!h.get("token");
+  if (signedIn) $("#sp-text").textContent = "Signing you in…";
+  try {
+    const o = await api("/api/overview"); me = o.me; paintMe(); $("#login").hidden = true; $("#shell").hidden = false;
+    const first = go(wanted || "overview");
+    await Promise.race([first, new Promise((r) => setTimeout(r, 2500))]);      // a slow tab keeps loading in view
+    if (token) await reveal("in-shell", signedIn ? "Welcome back" + (me.name ? ", " + me.name : "") : "");
+  }
   catch (e) { if (token) showLogin(e.message); }
 }
 /* ════════════ Members, Cases, Analytics, Announce, Setup ════════════ */
@@ -1475,6 +1610,15 @@ VIEWS.analytics = async () => {
     el("div", { class: "grid2" }, top("Busiest servers", "msgs", d.servers), top("Top commands", "cmds"), top("Top command users", "users"), top("Most failures", "fails"))];
 };
 
+/* Seconds for a date box, or null when it is left empty. A half-filled box reads as empty, so check for that. */
+function whenSecs(input, what) {
+  if (input.validity.badInput) throw new Error("Finish the " + what + " date and time, or clear it.");
+  if (!input.value) return null;
+  const t = new Date(input.value).getTime() / 1000;
+  if (!Number.isFinite(t) || t > Date.now() / 1000 + 366 * 86400) throw new Error("The " + what + " date is not valid. Pick one within the next year.");
+  if (t < Date.now() / 1000 - 60) throw new Error("That " + what + " time has already passed.");
+  return t;
+}
 VIEWS.announce = async () => {
   const s = await api("/api/x/settings?guild=" + px.guild), queued = await api("/api/x/announce"); px.guild = s.guild_id;
   const chan = options(s.channels, s.channels[0] && s.channels[0].id), title = el("input", { type: "text", maxlength: 200 }), text = el("textarea", { rows: 6, maxlength: 1700 }),
@@ -1487,8 +1631,9 @@ VIEWS.announce = async () => {
   for (const n of [title, text, image, ping]) n.addEventListener("input", paint); paint();
   return [head("Announce", "Send now or schedule.", serverSelect(s.servers, px.guild, (v) => { px.guild = v; reload(); })),
     field("Channel", chan), field("Title", title), field("Message (Discord markdown works)", text), field("Image link", image), field("Ping", ping), field("Style", style), field("Send later (leave empty to send now)", when), preview,
-    el("p", {}, button("Send", async () => { if (!(await confirmBox("Send announcement?", "Check the channel and ping first.", "Send"))) return;
-      await post("/api/x/announce", { channel_id: chan.value, title: title.value, text: text.value, image: image.value, ping: ping.value, style: style.value, at: when.value ? new Date(when.value).getTime() / 1000 : null }); toast("Done"); reload(); }, "primary")),
+    el("p", {}, button("Send", async () => { const at = whenSecs(when, "send");
+      if (!(await confirmBox(at ? "Schedule announcement?" : "Send announcement now?", (at ? "It will be sent " + stamp(at) + ". " : "") + "Check the channel and ping first.", at ? "Schedule" : "Send"))) return;
+      const r = await post("/api/x/announce", { channel_id: chan.value, title: title.value, text: text.value, image: image.value, ping: ping.value, style: style.value, at }); toast(r.scheduled ? "Scheduled for " + stamp(r.scheduled) : "Sent"); reload(); }, "primary")),
     section("Scheduled", "", queued.length ? el("ul", { class: "rows" }, queued.map((a) => el("li", {}, el("div", { class: "grow" }, el("div", { class: "name", text: a.title || a.text.slice(0, 60) }), el("div", { class: "sub", text: stamp(a.at) })), button("Cancel", async () => { await del("/api/x/announce/" + a.id); reload(); }, "sm danger")))) : empty("Nothing scheduled."))];
 };
 
@@ -1749,9 +1894,9 @@ VIEWS.community = async () => {
     section("Giveaways", "Winners are drawn within a minute of the end time.", field("Channel", gc), field("Prize", prize), field("Winners", wins), field("Start (leave empty to start now)", gstart), field("End (leave empty to use minutes)", gend), field("Minutes", mins), el("div", { style: "margin-bottom:.8rem" }, host.root), field("Description (optional)", gdesc), field("Thumbnail image or GIF link (optional)", gimg), field("Large banner image link (optional)", gbanner), field("Footer text (optional)", gfoot),
       field("Ping", gping), el("span", { class: "lbl", text: "Ping roles" }), d.roles.length ? roleChips : el("p", { class: "muted small", text: "This server has no roles." }),
       who.root, el("p", {}, addUser), userChips, el("span", { class: "lbl", text: "Preview" }), pre.box,
-      el("p", {}, button("Start giveaway", () => run({ action: "give", channel_id: gc.value, prize: prize.value, minutes: mins.value, winners: wins.value, description: gdesc.value, image: gimg.value, ping: gping.value, ping_roles: [...proles], ping_users: [...pusers.keys()],
+      el("p", {}, button("Start giveaway", () => { whenSecs(gstart, "start"); whenSecs(gend, "end"); return run({ action: "give", channel_id: gc.value, prize: prize.value, minutes: mins.value, winners: wins.value, description: gdesc.value, image: gimg.value, ping: gping.value, ping_roles: [...proles], ping_users: [...pusers.keys()],
         starts: unix(gstart), ends: unix(gend), banner: gbanner.value, footer: gfoot.value, host_id: host.get() ? host.get().id : "" },
-        gping.value || proles.size || pusers.size ? "Start giveaway and send pings?" : ""), "primary")),
+        gping.value || proles.size || pusers.size ? "Start giveaway and send pings?" : ""); }, "primary")),
       list_(d.gives.map((g) => withPeople(item(g.prize, g.pending ? "scheduled for " + stamp(g.starts) : g.entries + " entries · " + (g.ended ? g.winners.length + " winners drawn" : "ends " + stamp(g.ends)),
         g.ended ? null : button("Postpone", async () => {
           const v = await askText({ title: "Postpone " + g.prize, label: g.pending ? "Start and end later by" : "Add time before it ends", placeholder: "30m, 2h or 1d", ok: "Postpone" }); if (v === null) return;
@@ -1763,7 +1908,7 @@ VIEWS.community = async () => {
       el("p", {}, button("Post poll", () => run({ action: "poll", channel_id: pc.value, question: q.value, answers: answers.value, hours: hours.value, multiple: multi.querySelector("input").checked }), "primary")),
       list_(d.polls.map((p) => withPeople(item(p.question, p.answers.map((a) => a.text + ": " + a.votes).join(" · ") + (p.ended ? " · ended" : ""), p.ended ? null : button("End", () => run({ action: "poll_end", id: p.mid }, "End poll?"), "sm")), "poll", p.mid)), "No polls posted from the panel.")),
     section("Events", "A location event lasts two hours.", field("Name", name), field("Starts", at), field("Voice or stage channel", voice), field("Location (if somewhere else)", place), field("Description", desc),
-      el("p", {}, button("Create event", () => run({ action: "event", name: name.value, at: at.value ? new Date(at.value).getTime() / 1000 : 0, voice_id: voice.value, location: place.value, description: desc.value }), "primary")),
+      el("p", {}, button("Create event", () => run({ action: "event", name: name.value, at: whenSecs(at, "start") || 0, voice_id: voice.value, location: place.value, description: desc.value }), "primary")),
       list_(d.events.map((v) => item(v.name, stamp(v.at) + " · " + v.status + " · " + v.users + " interested",
         v.status === "scheduled" ? [button("Start", () => run({ action: "event_start", id: v.id }, "Start event?"), "sm"), button("Cancel", () => run({ action: "event_cancel", id: v.id }, "Cancel event?"), "sm danger")]
           : v.status === "active" ? button("End", () => run({ action: "event_end", id: v.id }, "End event?"), "sm") : null)), "No events.")),
@@ -1830,13 +1975,226 @@ const tclock = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floo
 const artUrl = (u) => (typeof u === "string" && /^(https:\/\/|data:image\/(png|jpeg);base64,)/.test(u)) ? u : "";
 const YT = "https://www.youtube-nocookie.com";
 
+/* ── Lyrics: word by word when the source has it, line by line or plain otherwise ── */
+const LY_RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/, LY_CJK = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/;
+
+// deps: guild(), position(), playing(), seekable(), seek(seconds), act(action), art()
+function lyricsPanel(deps) {
+  let song = null, data = null, rows = [], offset = 0, anchor = -1, loadN = 0, retryAt = 0, busyNow = false;
+  let clockT = 0, last = 0, manualUntil = 0, snap = true, pos = 0;
+
+  const bg = el("div", { class: "ly-bg", "aria-hidden": "true" });
+  const scroller = el("div", { class: "ly-scroll", tabindex: "0", "aria-label": "Lyrics" });
+  const credit = el("a", { class: "ly-credit", target: "_blank", rel: "noopener noreferrer" });
+  const glass = (text, label, fn, cls = "") => el("button", { type: "button", class: "ly-glass " + cls, "aria-label": label, title: label, text, onclick: fn });
+  const offNum = el("span", { class: "ly-off" });
+  const nudge = (by) => save({ offset: Math.round((offset + by) * 100) / 100 });
+  const sync = el("div", { class: "ly-sync", role: "group", "aria-label": "Lyric timing" },
+    glass("−", "Show lyrics later", () => nudge(-0.25)), offNum, glass("+", "Show lyrics sooner", () => nudge(0.25)));
+  const wrong = glass("Wrong song?", "Search with a different artist and title", async () => {
+    const id = song; if (!id) return;
+    const text = await askText({ title: "Find other lyrics", label: "Artist - Song title (leave empty for automatic)", placeholder: "Artist - Song title", ok: "Search" });
+    if (text != null && id === song) save({ search: text });
+  });
+  const grow = glass("⤢", "Full screen", () => (dlg.open ? dlg.close() : full()), "ly-round");
+  const title = el("b"), artist = el("span"), mini = el("img", { alt: "" });
+  const head_ = el("div", { class: "ly-head" }, mini, el("div", { class: "ly-song" }, title, artist), grow);
+  const btn = (name, label, action) => { const b = el("button", { type: "button", class: "np-btn", "aria-label": label, title: label }, svgIcon(MI[name])); b.addEventListener("click", () => deps.act(action)); return b; };
+  const bPlay = btn("play", "Play or pause", "toggle");
+  const progress = el("i");
+  const transport = el("div", { class: "ly-transport" }, el("div", { class: "ly-progress" }, progress), el("div", { class: "np-ctl" }, btn("prev", "Back", "prev"), bPlay, btn("next", "Skip", "next")));
+  const card = el("section", { class: "ly", "aria-label": "Lyrics" }, bg, head_, scroller, el("div", { class: "ly-foot" }, credit, wrong, sync), transport);
+  const home = el("div", { class: "ly-home" }, card);
+  const dlg = el("dialog", { class: "ly-dlg", "aria-label": "Lyrics, full screen" });
+  const full = () => { document.body.append(dlg); dlg.append(card); dlg.showModal(); grow.textContent = "✕"; grow.title = "Close full screen"; grow.setAttribute("aria-label", grow.title); relayout(); };
+  dlg.addEventListener("close", () => { home.append(card); dlg.remove(); grow.textContent = "⤢"; grow.title = "Full screen"; grow.setAttribute("aria-label", "Full screen"); relayout(); });
+  const relayout = () => { manualUntil = 0; snap = true; anchor = -1; scroller.classList.remove("free"); };
+
+  // while you scroll by hand the view stays where you put it, and nothing is blurred
+  const hands = () => { manualUntil = performance.now() + 3500; scroller.classList.add("free"); };
+  for (const ev of ["wheel", "touchstart", "touchmove", "pointerdown"]) scroller.addEventListener(ev, hands, { passive: true });
+  scroller.addEventListener("keydown", (e) => { if (/^(Arrow|Page|Home|End)/.test(e.key)) hands(); });
+
+  async function save(change) {
+    const id = song; if (!id) return;
+    if ("offset" in change) { offset = Math.max(-30, Math.min(30, change.offset)); paintOffset(); anchor = -1; }
+    try {
+      await post("/api/x/lyrics", { guild: deps.guild(), id, ...change });
+      if ("search" in change && id === song) { data = null; note("Searching…"); load(); }
+    } catch (e) { toast(e.message, true); }
+  }
+  const paintOffset = () => { offNum.textContent = offset ? (offset > 0 ? "+" : "") + offset.toFixed(2) + "s" : "Sync"; };
+
+  function note(text, more, action) {
+    rows = []; anchor = -1; scroller.className = "ly-scroll note";
+    scroller.replaceChildren(el("div", { class: "ly-note" }, el("p", { text }), more ? el("p", { class: "ly-small", text: more }) : null, action || null));
+    scroller.scrollTop = 0;
+  }
+
+  function wordsInto(node, words, parts) {
+    let box = null, len = 0;
+    for (const w of words) {
+      const span = el("span", { class: "ly-s", text: w.t });
+      parts.push({ n: span, s: w.s, e: Math.max(w.e, w.s + 0.05), p: -1 });
+      // syllables of one word stay together on a line; languages without spaces may break anywhere
+      if (!box || LY_CJK.test(w.t) || len > 18) { box = el("span", { class: "ly-w" }); len = 0; node.append(box); }
+      box.append(span); len += w.t.length;
+      if (w.sp) { node.append(" "); box = null; }
+    }
+  }
+
+  function build() {
+    rows = []; anchor = -1; snap = true; manualUntil = 0;
+    const timed = data.sync === "word" || data.sync === "line";
+    scroller.className = "ly-scroll " + data.sync;
+    const out = [];
+    const gap = (from, to) => {
+      const dots = [0, 1, 2].map(() => el("i"));
+      const n = el("div", { class: "ly-line ly-gap", "aria-hidden": "true" }, ...dots);
+      rows.push({ n, s: from, e: to, gap: dots, parts: [] }); out.push(n);
+    };
+    let ended = 0;
+    for (const line of data.lines) {
+      if (timed && !line.text && !(line.bg || []).length) continue;       // empty timed rows become the breathing dots
+      if (timed && line.s - ended > 5) gap(ended, line.s);
+      const parts = [], rtl = LY_RTL.test(line.text);
+      const main = el("span", { class: "ly-main", dir: rtl ? "rtl" : "auto" });
+      if (line.words && line.words.length) wordsInto(main, line.words, parts); else main.textContent = line.text || " ";
+      let back = null;
+      if (line.bg && line.bg.length) { back = el("span", { class: "ly-back", dir: "auto" }); wordsInto(back, line.bg, parts); }
+      const cls = "ly-line" + (line.alt ? " alt" : "") + (rtl ? " rtl" : "") + (line.words && line.words.length ? " karaoke" : "") + (line.text ? "" : " empty");
+      const n = timed
+        ? el("button", { type: "button", class: cls, onclick: () => { if (!deps.seekable()) return; relayout(); clockT = line.s; deps.seek(Math.max(0, line.s - offset)); } }, main, back)
+        : el("p", { class: cls }, main);
+      if (timed) {
+        rows.push({ n, s: line.s, e: Math.max(line.e, line.s + 0.2), parts, gap: null });
+        ended = Math.max(ended, line.e);
+      }
+      out.push(n);
+    }
+    scroller.replaceChildren(...out);
+    scroller.scrollTop = 0;
+  }
+
+  function show() {
+    offset = data.offset || 0; paintOffset();
+    const src = data.source;
+    credit.hidden = !src;
+    if (src && /^https:\/\//.test(src.url)) { credit.href = src.url; credit.textContent = (data.sync === "word" ? "Word-by-word lyrics from " : "Lyrics from ") + src.name; }
+    const m = data.match;
+    credit.title = m ? "Matched: " + m.artist + " - " + m.title : "";
+    sync.hidden = !(data.sync === "word" || data.sync === "line");
+    if (data.sync === "instrumental") return note("Instrumental", "This song has no words.");
+    if (data.sync === "none") {
+      const q = data.searched || {};
+      const trouble = data.problems && data.problems.length;
+      return note(trouble ? "Lyrics could not be loaded" : "No lyrics found",
+        trouble ? data.problems.join(" · ") : "Searched for " + [q.artist, q.title].filter(Boolean).join(" - ") + "." + (data.needs_contact ? " Add LYRICS_CONTACT to the bot's .env to search lrc.red too." : ""),
+        trouble ? glass("Try again", "Try again", () => { data = null; note("Searching…"); load(); }) : null);
+    }
+    build();
+  }
+
+  async function load() {
+    const id = song, n = ++loadN;
+    if (!id) return;
+    busyNow = true;
+    try {
+      const fresh = await api("/api/x/lyrics?guild=" + deps.guild());
+      if (n !== loadN || id !== song) return;
+      if (fresh.id === id) { data = fresh; show(); } else retryAt = performance.now() + 1500;
+    } catch (e) {
+      if (n === loadN) { retryAt = performance.now() + 6000; note("Lyrics could not be loaded", e.message); }
+    } finally { if (n === loadN) busyNow = false; }
+  }
+
+  // called after every status poll
+  function paint(c, playing) {
+    const id = c ? c.id : null;
+    title.textContent = c ? c.title : "Lyrics"; artist.textContent = c ? c.creator : "";
+    const img = deps.art();
+    if ((mini.getAttribute("src") || "") !== img) { if (img) mini.src = img; else mini.removeAttribute("src"); bg.style.backgroundImage = img ? "url(\"" + img.replace(/["\\]/g, "") + "\")" : ""; }
+    mini.hidden = !img;
+    bPlay.replaceChildren(svgIcon(MI[playing ? "pause" : "play"]));
+    card.classList.toggle("still", !playing);
+    if (id !== song) {
+      song = id; data = null; loadN++; busyNow = false; retryAt = 0; clockT = deps.position(); credit.hidden = sync.hidden = true; wrong.hidden = !id;
+      if (id) { note("Searching for lyrics…"); load(); } else note("Nothing is playing");
+    } else if (id && !data && !busyNow && performance.now() > retryAt) load();
+  }
+
+  function scrollTo(row, dt) {
+    const want = Math.max(0, row.n.offsetTop - scroller.clientHeight * 0.28);
+    const max = scroller.scrollHeight - scroller.clientHeight, to = Math.min(want, max);
+    const from = scroller.scrollTop, d = to - from;
+    if (snap || reducedMotion.matches) { scroller.scrollTop = to; pos = to; snap = false; return; }
+    if (Math.abs(pos - from) > 2) pos = from;                       // something else moved it
+    if (Math.abs(to - pos) < 0.5) return;
+    pos += (to - pos) * (1 - Math.exp(-dt * 7));                    // eases out like a soft spring, at any frame rate
+    scroller.scrollTop = pos;
+  }
+
+  // called every animation frame
+  function frame(now, durationSeconds) {
+    const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now;
+    if (!card.isConnected || !song) return;
+    const target = deps.position();
+    if (deps.playing()) clockT += dt;
+    if (Math.abs(target - clockT) > 0.5) clockT = target;           // a seek: jump. Small poll jitter: glide
+    else clockT += (target - clockT) * Math.min(1, dt * 3);
+    progress.style.transform = "scaleX(" + (durationSeconds ? Math.min(1, clockT / durationSeconds) : 0) + ")";
+    if (!rows.length) return;
+    const t = clockT + offset;
+
+    let current = -1, first = -1;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (r.s > t + 0.15) break;
+      current = i;
+      if (t < r.e && first < 0) first = i;
+    }
+    const at = first >= 0 ? first : Math.max(0, current);
+    const free = now < manualUntil;
+    if (!free && scroller.classList.contains("free")) scroller.classList.remove("free");
+
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const on = current >= 0 && (i === current || (i < current && t < r.e));
+      if (on !== r.on) { r.on = on; r.n.classList.toggle("on", on); }
+      const far = on ? 0 : Math.min(5, Math.max(1, Math.abs(i - at)));
+      if (far !== r.far) { r.far = far; r.n.style.setProperty("--far", far); }
+      const past = !on && i < current;
+      if (past !== r.past) { r.past = past; r.n.classList.toggle("past", past); }
+      if (r.gap) {
+        const f = Math.max(0, Math.min(1, (t - r.s) / (r.e - r.s)));
+        if (on) r.gap.forEach((dot, k) => dot.style.opacity = (0.25 + 0.75 * Math.max(0, Math.min(1, f * 3 - k))).toFixed(2));
+        continue;
+      }
+      if (!on && Math.abs(i - current) > 3 && r.filled === past) continue;
+      r.filled = on ? null : past;
+      for (const w of r.parts) {
+        const p = !on ? (past ? 1 : 0) : Math.max(0, Math.min(1, (t - w.s) / (w.e - w.s)));
+        if (Math.abs(p - w.p) < 0.004 && p !== 0 && p !== 1) continue;
+        if (p === w.p) continue;
+        w.p = p; w.n.style.setProperty("--p", p.toFixed(3)); w.n.classList.toggle("sung", p > 0);
+      }
+    }
+    if (!free) scrollTo(rows[at], dt);
+  }
+
+  const destroy = () => { loadN++; if (dlg.open) dlg.close(); dlg.remove(); };
+  note("Nothing is playing");
+  return { el: home, paint, frame, destroy };
+}
+
 VIEWS.music = async () => {
   let d = await api("/api/x/music?guild=" + px.guild);
   px.guild = d.guild_id || "";
   if (!d.guild_id) return [head("Music", "Control what is playing in voice."), empty("The bot is not in a server.")];
   const mine = navSeq;
   let at = performance.now(), seq = 0, loading = false, drag = null, volBusy = false, localArt = {}, queueSig = null, chanSig = null;
-  let frame = null, frameVid = "", ytTime = null, ytFixed = 0, badVid = "", videoOn = store.get("agent47.dashboard.video") !== "off";
+  let frame = null, listSig = null, frameVid = "", ytTime = null, ytFixed = 0, badVid = "", videoOn = store.get("agent47.dashboard.video") !== "off";
+  let lyricsOn = store.get("agent47.dashboard.lyrics") !== "off";
 
   /* ── player card ── */
   const bg = el("div", { class: "np-bg", "aria-hidden": "true" }), art = el("img", { class: "np-art", alt: "" }), noart = svgIcon(ICONS.music, "np-noart");
@@ -1850,13 +2208,14 @@ VIEWS.music = async () => {
   const vol = el("input", { type: "range", min: 0, max: 200, step: 1, "aria-label": "Volume" }), volNum = el("span", { class: "np-vol-num" });
   const chip = (text, fn) => el("button", { type: "button", class: "np-chip", text, onclick: fn });
   const bVideo = chip("Video", () => { videoOn = !videoOn; store.set("agent47.dashboard.video", videoOn ? "on" : "off"); paint(); });
+  const bLyrics = chip("Lyrics", () => { lyricsOn = !lyricsOn; store.set("agent47.dashboard.lyrics", lyricsOn ? "on" : "off"); paint(); });
   const where = el("p", { class: "np-where" });
   const card = el("section", { class: "np", "aria-label": "Now playing" }, bg, where, stage,
     el("div", { class: "np-meta" }, title, creator, by, open),
     el("div", { class: "np-time" }, bar, el("div", {}, tNow, tLeft)),
     el("div", { class: "np-ctl" }, bPrev, bPlay, bNext),
     el("div", { class: "np-vol" }, svgIcon(MI.low), vol, svgIcon(MI.high), volNum),
-    el("div", { class: "np-chips" }, bVideo,
+    el("div", { class: "np-chips" }, bLyrics, bVideo,
       chip("Stop", async () => { if (await confirmBox("Stop the music?", "This clears the queue.", "Stop", true)) act("stop"); }),
       chip("Leave voice", async () => { if (await confirmBox("Leave the voice channel?", "The queue is cleared.", "Leave", true)) act("leave"); })));
 
@@ -1873,9 +2232,47 @@ VIEWS.music = async () => {
   const qCount = el("h2", { text: "Up next" }), qList = el("div");
   const queueBox = el("section", { class: "sec" }, el("div", { class: "mu-qhead" }, qCount,
     button("Shuffle", () => act("shuffle"), "sm"), button("Clear", async () => { if (await confirmBox("Clear the queue?", "The current song keeps playing.", "Clear", true)) await act("clear"); }, "sm")), qList);
+  /* saved playlists and recently played: shown even when the bot is not in voice */
+  const saveBtn = button("Save queue", async () => {
+    const name = await askText({ title: "Save as a playlist", label: "Name", placeholder: "Friday night", ok: "Save" }); if (!name) return;
+    if (d.playlists.some((p) => p.name.toLowerCase() === name.toLowerCase()) && !(await confirmBox("Replace " + name + "?", "A playlist with that name already exists.", "Replace"))) return;
+    seq++; const r = await post("/api/x/music", { guild: px.guild, action: "save_playlist", value: name }); toast("Saved " + r.count + (r.count === 1 ? " song" : " songs")); await load();
+  }, "sm");
+  const plList = el("div"), recList = el("div");
+  const clearRec = button("Clear", async () => { if (await confirmBox("Clear recently played?", "Saved playlists are not affected.", "Clear", true)) await act("clear_recent"); }, "sm");
+  const library = el("div", { class: "mu-lib" },
+    el("section", { class: "sec" }, el("div", { class: "mu-qhead" }, el("h2", { text: "Saved playlists" }), saveBtn), plList),
+    el("section", { class: "sec" }, el("div", { class: "mu-qhead" }, el("h2", { text: "Recently played" }), clearRec), recList));
+  const thumb = (u) => artUrl(u) ? el("img", { src: u, alt: "", loading: "lazy" }) : el("span", { class: "mu-ph" }, svgIcon(ICONS.music));
+  const needVoice = () => { if (d.connected) return false; toast("Join a voice channel first.", true); return true; };
+  async function play(action, id, mode) {
+    if (needVoice()) return;
+    seq++; const r = await post("/api/x/music", { guild: px.guild, action, value: id, mode }); toast(r.added === 1 ? "Added 1 song" : "Added " + r.added + " songs"); await load(); setTimeout(load, 900);
+  }
+  function paintLibrary() {
+    saveBtn.disabled = !((d.connected && d.current) || d.queue_total);
+    clearRec.hidden = !d.recent.length;
+    const sig = JSON.stringify([d.playlists, d.recent.map((r) => r.id)]);
+    if (sig === listSig) return;
+    listSig = sig;
+    plList.replaceChildren(list_(d.playlists.map((p) => el("li", { class: "mu-item" }, el("span", { class: "mu-ph" }, svgIcon(ICONS.music)),
+      el("div", { class: "grow" }, el("div", { class: "name", text: p.name }), el("div", { class: "sub", text: [p.count + (p.count === 1 ? " song" : " songs"), p.duration && tclock(p.duration), p.titles.join(", ")].filter(Boolean).join(" · ") })),
+      el("div", { class: "mu-acts" },
+        button("Play", async () => { if (needVoice()) return; if ((d.current || d.queue_total) && !(await confirmBox("Play " + p.name + " now?", "It replaces the current song and queue.", "Play"))) return; await play("load_playlist", p.id, "now"); }, "sm primary"),
+        button("Queue", () => play("load_playlist", p.id, "queue"), "sm"),
+        button("Delete", async () => { if (await confirmBox("Delete " + p.name + "?", "This cannot be undone.", "Delete", true)) await act("delete_playlist", p.id); }, "sm danger")))),
+      "Add songs to the queue, then press Save queue."));
+    recList.replaceChildren(list_(d.recent.map((r) => el("li", { class: "mu-item" }, thumb(r.thumbnail),
+      el("div", { class: "grow" }, el("div", { class: "name", text: r.title }), el("div", { class: "sub", text: [r.creator, r.requester, ago(r.at)].filter(Boolean).join(" · ") })),
+      el("div", { class: "mu-acts" }, button("Add", () => play("play_recent", r.id), "sm")))), "Songs appear here after they play."));
+  }
+
   const joinList = el("ul", { class: "rows" });
   const joinBox = section("Join a voice channel", "The bot is not in voice. Pick a channel to connect it.", joinList);
-  const playerGrid = el("div", { class: "mu-grid" }, card, el("div", {}, addForm, queueBox));
+  const lyr = lyricsPanel({ guild: () => px.guild, position: () => position(), playing: () => d.playing, seekable: () => seekable(), act: (a) => act(a),
+    seek: (to) => { d.position = to; at = performance.now(); ytFixed = performance.now(); yt("seekTo", to, true); act("seek", to); },
+    art: () => (d.current ? artUrl(d.current.thumbnail || localArt[d.current.id]) : "") });
+  const playerGrid = el("div", { class: "mu-grid" }, card, el("div", {}, lyr.el, addForm, queueBox));
 
   async function act(action, value) {
     const c = d.current;
@@ -1889,9 +2286,10 @@ VIEWS.music = async () => {
   async function load() {
     if (mine !== navSeq) return;
     const n = ++seq; loading = true;
+    const asked = performance.now();
     try {
       const fresh = await api("/api/x/music?guild=" + px.guild + (d.current && localArt[d.current.id] ? "&have=" + d.current.id : ""));
-      if (n === seq && mine === navSeq) { d = fresh; at = performance.now(); paint(); }
+      if (n === seq && mine === navSeq) { d = fresh; at = (asked + performance.now()) / 2; paint(); }
     } catch (e) { /* the next tick tries again */ }
     loading = false;
   }
@@ -1949,6 +2347,8 @@ VIEWS.music = async () => {
       joinList.replaceChildren(...(d.channels.length ? d.channels.map((x) => item(x.name, x.people + (x.people === 1 ? " person there" : " people there"),
         button("Join", async () => { seq++; await post("/api/x/music", { guild: px.guild, action: "join", channel_id: x.id }); await load(); }, "sm"))) : [el("li", { text: "This server has no voice channels." })]));
     }
+    paintLibrary();
+    lyr.el.hidden = !(lyricsOn && d.connected); bLyrics.setAttribute("aria-pressed", String(lyricsOn));
     if (!d.connected) return dropVideo();
     where.textContent = d.channel + " · " + d.listeners + " listening";
     if (c && d.art) localArt[c.id] = d.art;
@@ -1967,6 +2367,7 @@ VIEWS.music = async () => {
     if (!volBusy) { vol.value = d.volume; volNum.textContent = d.volume + "%"; vol.style.setProperty("--p", d.volume / 2 + "%"); }
     bVideo.hidden = !(c && c.video_id); bVideo.setAttribute("aria-pressed", String(videoOn));
     video(); paintTime();
+    if (lyricsOn) lyr.paint(c, playing);
     const sig = JSON.stringify([d.queue.map((q) => q.id), d.queue_total]);
     if (sig !== queueSig) {
       queueSig = sig; qCount.textContent = "Up next" + (d.queue_total ? " (" + d.queue_total + ")" : "");
@@ -1994,12 +2395,13 @@ VIEWS.music = async () => {
   every(2000, () => { if (!loading) load(); });
   let last = 0;
   const tick = (t) => {
-    if (mine !== navSeq) { window.removeEventListener("message", onMsg); return; }
+    if (mine !== navSeq) { window.removeEventListener("message", onMsg); lyr.destroy(); return; }
+    if (lyricsOn && d.connected) lyr.frame(t, duration());
     if (card.isConnected && d.current && t - last > 30) { last = t; paintTime(); }
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
-  return [head("Music", "Control what is playing in voice.", serverSelect(d.servers, px.guild, (v) => { px.guild = v; reload(); })), d.yt_dlp ? null : el("p", { class: "notice", text: "yt-dlp is not installed on the bot's machine, so new songs cannot be added." }), playerGrid, joinBox].filter(Boolean);
+  return [head("Music", "Control what is playing in voice.", serverSelect(d.servers, px.guild, (v) => { px.guild = v; reload(); })), d.yt_dlp ? null : el("p", { class: "notice", text: "yt-dlp is not installed on the bot's machine, so new songs cannot be added." }), playerGrid, joinBox, library].filter(Boolean);
 };
 
 /* ── Economy ── */
