@@ -522,6 +522,75 @@
     .nav-fade.more-right nav { --fade-right: 2.75rem; }
     aside .nav-pill { box-shadow: inset 1px 1px 0 var(--g-edge), inset -1px -1px 0 var(--g-edge-lo), 0 1px 4px rgba(0,0,0,.14); }
   }
+  /* ── Music player ── */
+  .mu-grid { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  .mu-grid > * { min-width: 0; }
+  @media (max-width: 68rem) { .mu-grid { grid-template-columns: minmax(0, 1fr); } .mu-grid > .np { width: 100%; max-width: 30rem; justify-self: center; } }
+  .np { position: relative; isolation: isolate; overflow: hidden; border-radius: 34px; padding: 1.15rem; color: #fff; background: #1c1c22; box-shadow: 0 24px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18); display: grid; gap: .95rem; }
+  .np-bg { position: absolute; inset: -60px; z-index: -2; background: center / cover no-repeat; filter: blur(48px) saturate(1.7); transform: translateZ(0); }
+  .np::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(14,14,20,.42), rgba(14,14,20,.72)); }
+  .np-where { font-size: .8rem; font-weight: 600; text-align: center; color: rgba(255,255,255,.7); }
+  .np-stage { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: rgba(255,255,255,.08); display: grid; place-items: center; box-shadow: 0 14px 34px rgba(0,0,0,.35); transition: transform .45s cubic-bezier(.3,1.4,.5,1); }
+  .np.paused .np-stage { transform: scale(.94); }
+  .np-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .np-noart { width: 3.5rem; height: 3.5rem; fill: none; stroke: rgba(255,255,255,.5); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .np-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
+  .np-stage iframe.ready { opacity: 1; }
+  .np-meta { min-width: 0; }
+  .np-title { font-size: 1.2rem; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .np-creator { font-size: 1.05rem; color: rgba(255,255,255,.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-by { font-size: .8rem; color: rgba(255,255,255,.55); }
+  .np-open { font-size: .8rem; color: rgba(255,255,255,.85); }
+  .np-bar { padding: .6rem 0; cursor: pointer; touch-action: none; }
+  .np-bar span { display: block; height: 7px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.24); transition: height .2s ease, transform .2s ease; }
+  .np-bar i { display: block; height: 100%; background: rgba(255,255,255,.88); transform-origin: left; transform: scaleX(0); }
+  .np-bar:not(.off):hover span, .np-bar.drag span { height: 12px; }
+  .np-bar.drag span { transform: scaleX(1.02); }
+  .np-bar.off { cursor: default; }
+  .np-time > div:last-child { display: flex; justify-content: space-between; font-size: .76rem; font-weight: 600; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.62); }
+  .np-ctl { display: flex; justify-content: center; align-items: center; gap: 2.2rem; }
+  .np-btn { width: 3.6rem; height: 3.6rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; transition: transform .15s ease, background .2s ease; -webkit-tap-highlight-color: transparent; }
+  .np-btn svg { width: 2.2rem; height: 2.2rem; fill: currentColor; }
+  .np-btn.big { width: 4.4rem; height: 4.4rem; } .np-btn.big svg { width: 2.8rem; height: 2.8rem; }
+  .np-btn:hover { background: rgba(255,255,255,.12); }
+  .np-btn:active { transform: scale(.86); background: rgba(255,255,255,.2); }
+  .np-btn:disabled { opacity: .35; cursor: default; background: transparent; }
+  .np-vol { display: flex; align-items: center; gap: .7rem; color: rgba(255,255,255,.65); }
+  .np-vol svg { width: 1.15rem; height: 1.15rem; fill: currentColor; flex: none; }
+  .np-vol input { flex: 1; min-width: 0; -webkit-appearance: none; appearance: none; height: 1.6rem; margin: 0; background: transparent; cursor: pointer; --p: 50%; }
+  .np-vol input::-webkit-slider-runnable-track { height: 7px; border-radius: 99px; background: linear-gradient(90deg, rgba(255,255,255,.88) var(--p), rgba(255,255,255,.24) var(--p)); }
+  .np-vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; margin-top: -5px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+  .np-vol input::-moz-range-track { height: 7px; border-radius: 99px; background: rgba(255,255,255,.24); }
+  .np-vol input::-moz-range-progress { height: 7px; border-radius: 99px; background: rgba(255,255,255,.88); }
+  .np-vol input::-moz-range-thumb { width: 17px; height: 17px; border: 0; border-radius: 50%; background: #fff; }
+  .np-vol-num { min-width: 2.8rem; text-align: right; font-size: .76rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .np-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; }
+  .np-chip { border: 0; border-radius: 999px; padding: .35rem .9rem; font-size: .82rem; font-weight: 600; color: #fff; background: rgba(255,255,255,.14); cursor: pointer; }
+  .np-chip[aria-pressed="true"] { background: rgba(255,255,255,.9); color: #15151a; }
+  .mu-row { display: flex; gap: .6rem; } .mu-row input { flex: 1; min-width: 0; }
+  .mu-qhead { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .6rem; } .mu-qhead h2 { margin-right: auto; }
+  ul.rows > li.mu-item { flex-wrap: wrap; }
+  .mu-item > img, .mu-ph { width: 3rem; height: 3rem; border-radius: 9px; object-fit: cover; flex: none; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+  .mu-ph svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: var(--muted); stroke-width: 1.7; }
+  .mu-item .grow { flex: 1 1 10rem; min-width: 0; } .mu-item .name, .mu-item .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-acts { display: flex; gap: .35rem; margin-left: auto; }
+  /* ── Economy and health ── */
+  .eco-gamble { margin-top: .8rem; }
+  .eco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
+  .eco-grid input { width: 100%; }
+  .eco-find { width: 100%; max-width: 22rem; margin-bottom: .7rem; }
+  ul.rows > li.eco-row { flex-wrap: wrap; } .eco-row .grow { flex: 1 1 11rem; min-width: 0; }
+  .eco-rank { width: 1.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .eco-worth { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .hl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); gap: 0 1.5rem; align-items: start; }
+  .hl-grid > * { min-width: 0; }
+  .hl-row .grow { min-width: 0; overflow-wrap: anywhere; }
+  .hl-dot { width: .7rem; height: .7rem; border-radius: 50%; flex: none; background: var(--ok); }
+  .hl-dot.WARN { background: var(--warn); } .hl-dot.FAIL { background: var(--signal); }
+  .hl-sum { gap: .2rem; border-left: 4px solid var(--ok) !important; } .hl-sum.WARN { border-left-color: var(--warn) !important; } .hl-sum.FAIL { border-left-color: var(--signal) !important; }
+  .hl-sum b { font-size: 1.15rem; }
+  .hl-err { margin: 0; font: .8rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9rem; overflow: auto; }
+  @media (prefers-reduced-motion: reduce) { .np-stage, .np-btn, .np-bar span { transition: none; } }
 </style>
 </head>
 <body>
@@ -1742,6 +1811,272 @@ $("#view").addEventListener("keydown", (e) => {
   const b = [...scope.querySelectorAll("button.btn.primary")].find((x) => f.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING);
   if (b && !b.disabled) { e.preventDefault(); b.click(); }
 });
+
+/* ════════════ Music, Economy, Health ════════════ */
+Object.assign(ICONS, { music: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+  economy: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM14.6 9.2C14 8.4 13.1 8 12 8c-1.500 0-2.6.8-2.6 2s1.1 1.700 2.600 2 2.600.8 2.600 2-1.100 2-2.600 2c-1.100 0-2.100-.4-2.700-1.200M12 6.500V8M12 16v1.500",
+  health: "M3 12h4l2.500-6 4 12 2.500-6h5" });
+for (const [at, tab] of [[1, ["music", "Music"]], [2, ["economy", "Economy"]]]) TABS.splice(at, 0, tab);
+TABS.splice(TABS.findIndex((t) => t[0] === "tools"), 0, ["health", "Health"]);
+
+const svgIcon = (d, cls = "") => { const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); if (cls) s.setAttribute("class", cls); p.setAttribute("d", d); s.append(p); return s; };
+const MI = { play: "M7 4.500v15a1 1 0 0 0 1.500.86l12-7.500a1 1 0 0 0 0-1.720l-12-7.500A1 1 0 0 0 7 4.500z",
+  pause: "M6 4h3.500a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM14.500 4H18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3.500a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z",
+  next: "M2.500 6.200v11.600a.8.8 0 0 0 1.220.68L12 13.300v4.500a.8.8 0 0 0 1.220.68l9.400-5.800a.8.8 0 0 0 0-1.360l-9.400-5.800A.8.8 0 0 0 12 6.200v4.500L3.720 5.520A.8.8 0 0 0 2.500 6.200z",
+  prev: "M21.500 6.200v11.600a.8.8 0 0 1-1.220.68L12 13.300v4.500a.8.8 0 0 1-1.220.68l-9.400-5.800a.8.8 0 0 1 0-1.360l9.400-5.800A.8.8 0 0 1 12 6.200v4.500l8.280-5.180a.8.8 0 0 1 1.220.68z",
+  low: "M4 9v6h4l5 4V5L8 9z", high: "M3 9v6h4l5 4V5L7 9zm12.500-.5a5 5 0 0 1 0 7l-1.200-1.200a3.300 3.300 0 0 0 0-4.600zm2.500-2.500a8.500 8.500 0 0 1 0 12l-1.200-1.200a6.800 6.800 0 0 0 0-9.600z" };
+const tclock = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ":" + pad(m) : m) + ":" + pad(s % 60); };
+const artUrl = (u) => (typeof u === "string" && /^(https:\/\/|data:image\/(png|jpeg);base64,)/.test(u)) ? u : "";
+const YT = "https://www.youtube-nocookie.com";
+
+VIEWS.music = async () => {
+  let d = await api("/api/x/music?guild=" + px.guild);
+  px.guild = d.guild_id || "";
+  if (!d.guild_id) return [head("Music", "Control what is playing in voice."), empty("The bot is not in a server.")];
+  const mine = navSeq;
+  let at = performance.now(), seq = 0, loading = false, drag = null, volBusy = false, localArt = {}, queueSig = null, chanSig = null;
+  let frame = null, frameVid = "", ytTime = null, ytFixed = 0, badVid = "", videoOn = store.get("agent47.dashboard.video") !== "off";
+
+  /* ── player card ── */
+  const bg = el("div", { class: "np-bg", "aria-hidden": "true" }), art = el("img", { class: "np-art", alt: "" }), noart = svgIcon(ICONS.music, "np-noart");
+  const stage = el("div", { class: "np-stage" }, noart, art);
+  const title = el("div", { class: "np-title" }), creator = el("div", { class: "np-creator" }), by = el("div", { class: "np-by" });
+  const open = el("a", { class: "np-open", target: "_blank", rel: "noopener noreferrer", text: "Open source" });
+  const fill = el("i"), bar = el("div", { class: "np-bar", role: "slider", tabindex: "0", "aria-label": "Song position", "aria-valuemin": "0" }, el("span", {}, fill));
+  const tNow = el("span", { text: "0:00" }), tLeft = el("span", { text: "0:00" });
+  const ctl = (name, label, action, cls = "") => { const b = el("button", { type: "button", class: "np-btn " + cls, "aria-label": label, title: label }, svgIcon(MI[name])); b.addEventListener("click", () => act(action)); return b; };
+  const bPrev = ctl("prev", "Back", "prev"), bPlay = ctl("play", "Play", "toggle", "big"), bNext = ctl("next", "Skip", "next");
+  const vol = el("input", { type: "range", min: 0, max: 200, step: 1, "aria-label": "Volume" }), volNum = el("span", { class: "np-vol-num" });
+  const chip = (text, fn) => el("button", { type: "button", class: "np-chip", text, onclick: fn });
+  const bVideo = chip("Video", () => { videoOn = !videoOn; store.set("agent47.dashboard.video", videoOn ? "on" : "off"); paint(); });
+  const where = el("p", { class: "np-where" });
+  const card = el("section", { class: "np", "aria-label": "Now playing" }, bg, where, stage,
+    el("div", { class: "np-meta" }, title, creator, by, open),
+    el("div", { class: "np-time" }, bar, el("div", {}, tNow, tLeft)),
+    el("div", { class: "np-ctl" }, bPrev, bPlay, bNext),
+    el("div", { class: "np-vol" }, svgIcon(MI.low), vol, svgIcon(MI.high), volNum),
+    el("div", { class: "np-chips" }, bVideo,
+      chip("Stop", async () => { if (await confirmBox("Stop the music?", "This clears the queue.", "Stop", true)) act("stop"); }),
+      chip("Leave voice", async () => { if (await confirmBox("Leave the voice channel?", "The queue is cleared.", "Leave", true)) act("leave"); })));
+
+  /* ── side: add, queue, join ── */
+  const query = el("input", { type: "text", id: "mu-q", placeholder: "Song name, or a YouTube or SoundCloud link", maxlength: 500, autocomplete: "off" });
+  const addBtn = el("button", { type: "submit", class: "btn primary", text: "Add" });
+  const addForm = el("form", { class: "box mu-add" }, el("label", { class: "lbl", for: "mu-q", text: "Add to the queue" }), el("div", { class: "mu-row" }, query, addBtn));
+  addForm.addEventListener("submit", busy(addBtn, async () => {
+    if (!query.value.trim()) return;
+    addBtn.textContent = "Searching…";
+    try { const r = await post("/api/x/music", { guild: px.guild, action: "add", value: query.value }); query.value = ""; toast(r.added > 1 ? "Added " + r.added + " songs" : "Added " + r.title); await load(); }
+    finally { addBtn.textContent = "Add"; }
+  }));
+  const qCount = el("h2", { text: "Up next" }), qList = el("div");
+  const queueBox = el("section", { class: "sec" }, el("div", { class: "mu-qhead" }, qCount,
+    button("Shuffle", () => act("shuffle"), "sm"), button("Clear", async () => { if (await confirmBox("Clear the queue?", "The current song keeps playing.", "Clear", true)) await act("clear"); }, "sm")), qList);
+  const joinList = el("ul", { class: "rows" });
+  const joinBox = section("Join a voice channel", "The bot is not in voice. Pick a channel to connect it.", joinList);
+  const playerGrid = el("div", { class: "mu-grid" }, card, el("div", {}, addForm, queueBox));
+
+  async function act(action, value) {
+    const c = d.current;
+    if (action === "toggle" && c) { const p = position(); d.position = p; at = performance.now(); d.paused = !d.paused; d.playing = !d.paused; paint(); }   // react at once
+    seq++;
+    try { await post("/api/x/music", { guild: px.guild, action, value }); }
+    catch (e) { toast(e.message, true); }
+    await load();
+    if (action === "next" || action === "prev" || action === "play_now") setTimeout(load, 900);      // the next stream takes a moment
+  }
+  async function load() {
+    if (mine !== navSeq) return;
+    const n = ++seq; loading = true;
+    try {
+      const fresh = await api("/api/x/music?guild=" + px.guild + (d.current && localArt[d.current.id] ? "&have=" + d.current.id : ""));
+      if (n === seq && mine === navSeq) { d = fresh; at = performance.now(); paint(); }
+    } catch (e) { /* the next tick tries again */ }
+    loading = false;
+  }
+
+  const duration = () => (d.current && d.current.duration) || 0;
+  const position = () => { let p = d.position + (d.playing ? (performance.now() - at) / 1000 : 0); return duration() ? Math.min(p, duration()) : p; };
+  const seekable = () => !!(d.current && duration() && !d.current.local);
+
+  /* ── video: a muted YouTube player kept in step with the bot ── */
+  const yt = (func, ...args) => frame && frame.contentWindow && frame.contentWindow.postMessage(JSON.stringify({ event: "command", func, args }), YT);
+  function dropVideo() { if (frame) frame.remove(); frame = null; frameVid = ""; ytTime = null; stage.classList.remove("video"); }
+  function video() {
+    const vid = videoOn && d.current && d.current.video_id !== badVid ? d.current.video_id : "";
+    if (!vid) return dropVideo();
+    if (vid !== frameVid) {
+      dropVideo(); frameVid = vid; ytFixed = performance.now();
+      frame = el("iframe", { title: "Video", allow: "autoplay; encrypted-media", referrerpolicy: "strict-origin-when-cross-origin", tabindex: "-1",
+        src: YT + "/embed/" + vid + "?enablejsapi=1&autoplay=1&mute=1&controls=0&disablekb=1&rel=0&playsinline=1&iv_load_policy=3&start=" + Math.floor(position()) + "&origin=" + encodeURIComponent(location.origin) });
+      const f = frame;
+      f.addEventListener("load", () => {                       // the cover stays on top until the player answers
+        let tries = 0;
+        const hello = () => { if (f !== frame || !f.contentWindow || f.classList.contains("ready") || ++tries > 20) return;
+          f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), YT); setTimeout(hello, 400); };
+        hello(); yt("mute"); yt("seekTo", position(), true); yt(d.playing ? "playVideo" : "pauseVideo");
+      });
+      stage.append(f); stage.classList.add("video");
+    } else {
+      yt(d.playing ? "playVideo" : "pauseVideo");
+      if (ytTime != null && Math.abs(ytTime - position()) > 2 && performance.now() - ytFixed > 4000) { ytFixed = performance.now(); ytTime = null; yt("seekTo", position(), true); }
+    }
+  }
+  const onMsg = (e) => {
+    if (!frame || e.source !== frame.contentWindow) return;
+    let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (m.event === "onError") { badVid = frameVid; return dropVideo(); }                        // some videos cannot be embedded: show the cover
+    frame.classList.add("ready");
+    if (m.info && typeof m.info.currentTime === "number") ytTime = m.info.currentTime;
+  };
+  window.addEventListener("message", onMsg);
+
+  function paintTime() {
+    const dur = duration(), p = drag != null ? drag * dur : position();
+    fill.style.transform = "scaleX(" + (dur ? p / dur : 0) + ")";
+    const now = tclock(p), left = !d.current ? "0:00" : dur ? "-" + tclock(dur - p) : "LIVE";
+    if (tNow.textContent !== now) { tNow.textContent = now; bar.setAttribute("aria-valuenow", Math.floor(p)); bar.setAttribute("aria-valuetext", now + " of " + tclock(dur)); }
+    if (tLeft.textContent !== left) tLeft.textContent = left;
+  }
+
+  function paint() {
+    const c = d.current;
+    playerGrid.hidden = !d.connected; joinBox.hidden = d.connected;
+    const cs = JSON.stringify(d.channels);
+    if (cs !== chanSig) {
+      chanSig = cs;
+      joinList.replaceChildren(...(d.channels.length ? d.channels.map((x) => item(x.name, x.people + (x.people === 1 ? " person there" : " people there"),
+        button("Join", async () => { seq++; await post("/api/x/music", { guild: px.guild, action: "join", channel_id: x.id }); await load(); }, "sm"))) : [el("li", { text: "This server has no voice channels." })]));
+    }
+    if (!d.connected) return dropVideo();
+    where.textContent = d.channel + " · " + d.listeners + " listening";
+    if (c && d.art) localArt[c.id] = d.art;
+    const img = c ? artUrl(c.thumbnail || localArt[c.id]) : "";
+    if (art.getAttribute("src") !== img) { if (img) art.src = img; else art.removeAttribute("src"); bg.style.backgroundImage = img ? "url(\"" + img.replace(/["\\]/g, "") + "\")" : ""; }
+    art.hidden = !img; noart.style.display = img ? "none" : "";
+    title.textContent = c ? c.title : "Nothing is playing";
+    creator.textContent = c ? c.creator : "Add a song to start";
+    by.textContent = c ? "Requested by " + c.requester : "";
+    open.hidden = !(c && c.url); if (c && /^https?:\/\//.test(c.url)) open.href = c.url;
+    const playing = !!(c && !d.paused);
+    bPlay.replaceChildren(svgIcon(MI[playing ? "pause" : "play"])); bPlay.setAttribute("aria-label", playing ? "Pause" : "Play"); bPlay.title = playing ? "Pause" : "Play";
+    bPlay.disabled = bNext.disabled = !c; bPrev.disabled = !(c || d.has_previous);
+    card.classList.toggle("paused", !playing);
+    bar.classList.toggle("off", !seekable()); bar.setAttribute("aria-valuemax", Math.floor(duration()));
+    if (!volBusy) { vol.value = d.volume; volNum.textContent = d.volume + "%"; vol.style.setProperty("--p", d.volume / 2 + "%"); }
+    bVideo.hidden = !(c && c.video_id); bVideo.setAttribute("aria-pressed", String(videoOn));
+    video(); paintTime();
+    const sig = JSON.stringify([d.queue.map((q) => q.id), d.queue_total]);
+    if (sig !== queueSig) {
+      queueSig = sig; qCount.textContent = "Up next" + (d.queue_total ? " (" + d.queue_total + ")" : "");
+      qList.replaceChildren(list_(d.queue.map((q) => el("li", { class: "mu-item" },
+        artUrl(q.thumbnail) ? el("img", { src: q.thumbnail, alt: "", loading: "lazy" }) : el("span", { class: "mu-ph" }, svgIcon(ICONS.music)),
+        el("div", { class: "grow" }, el("div", { class: "name", text: q.title }), el("div", { class: "sub", text: [q.creator, q.duration && tclock(q.duration), q.requester].filter(Boolean).join(" · ") })),
+        el("div", { class: "mu-acts" }, button("Play", () => act("play_now", q.id), "sm"), button("Next", () => act("top", q.id), "sm"), button("Remove", () => act("remove", q.id), "sm danger")))),
+        "Nothing queued."));
+    }
+  }
+
+  /* timeline: tap or drag, arrow keys */
+  const frac = (e) => { const r = bar.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1))); };
+  bar.addEventListener("pointerdown", (e) => { if (!seekable() || e.button > 0) return; bar.setPointerCapture(e.pointerId); drag = frac(e); bar.classList.add("drag"); paintTime(); });
+  bar.addEventListener("pointermove", (e) => { if (drag != null) { drag = frac(e); paintTime(); } });
+  const drop = (commit) => { if (drag == null) return; const to = drag * duration(); drag = null; bar.classList.remove("drag");
+    if (commit) { d.position = to; at = performance.now(); ytFixed = performance.now(); yt("seekTo", to, true); act("seek", to); } paintTime(); };
+  bar.addEventListener("pointerup", () => drop(true)); bar.addEventListener("pointercancel", () => drop(false));
+  bar.addEventListener("keydown", (e) => { const step = { ArrowLeft: -5, ArrowRight: 5 }[e.key]; if (!step || !seekable()) return; e.preventDefault();
+    const to = Math.max(0, Math.min(duration() - 2, position() + step)); d.position = to; at = performance.now(); paintTime(); clearTimeout(bar._t); bar._t = setTimeout(() => act("seek", to), 350); });
+  vol.addEventListener("input", () => { volBusy = true; volNum.textContent = vol.value + "%"; vol.style.setProperty("--p", vol.value / 2 + "%"); });
+  vol.addEventListener("change", async () => { d.volume = Number(vol.value); await act("volume", d.volume); volBusy = false; paint(); });
+
+  paint();
+  every(2000, () => { if (!loading) load(); });
+  let last = 0;
+  const tick = (t) => {
+    if (mine !== navSeq) { window.removeEventListener("message", onMsg); return; }
+    if (card.isConnected && d.current && t - last > 30) { last = t; paintTime(); }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  return [head("Music", "Control what is playing in voice.", serverSelect(d.servers, px.guild, (v) => { px.guild = v; reload(); })), d.yt_dlp ? null : el("p", { class: "notice", text: "yt-dlp is not installed on the bot's machine, so new songs cannot be added." }), playerGrid, joinBox].filter(Boolean);
+};
+
+/* ── Economy ── */
+VIEWS.economy = async () => {
+  const d = await api("/api/x/economy"), n = (v) => Number(v).toLocaleString();
+  const save = async (body, msg) => { await post("/api/x/economy", body); toast(msg); reload(); };
+  const tiles = el("dl", { class: "specs panel" }, [["Accounts", d.totals.accounts], ["Coins in wallets", d.totals.wallet], ["Coins in banks", d.totals.bank], ["Games played", d.totals.games]]
+    .map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: n(v) }))));
+  const on = el("div", { class: "panel eco-gamble" }, setting("Gambling", "Lets people play the games and claim rewards.", toggle({ checked: d.enabled, label: "Gambling", onChange: (v) => post("/api/x/economy", { action: "toggle", value: v }) })));
+
+  const user = picker("eco-user");
+  let mode = "add", where = "wallet";
+  const modeSeg = el("div", { class: "seg", role: "group", "aria-label": "What to do" }), whereSeg = el("div", { class: "seg", role: "group", "aria-label": "Which balance" });
+  const MODES = [["add", "Give"], ["remove", "Take"], ["set", "Set to"]], WHERE = [["wallet", "Wallet"], ["bank", "Bank"]];
+  const pickMode = (v) => { mode = v; segmented(modeSeg, MODES, mode, pickMode); }, pickWhere = (v) => { where = v; segmented(whereSeg, WHERE, where, pickWhere); };
+  pickMode(mode); pickWhere(where);
+  const amount = el("input", { type: "number", id: "eco-amount", min: 0, step: 1, inputmode: "numeric", placeholder: "1000" });
+  const apply = el("button", { type: "submit", class: "btn primary", text: "Apply" });
+  const who = () => { const u = user.get(); if (!u) throw new Error("Choose a user first."); return u; };
+  const form = el("form", { class: "box", autocomplete: "off" }, user.root, el("div", { class: "actions" }, modeSeg, whereSeg),
+    el("div", {}, el("label", { class: "lbl", for: "eco-amount", text: "Coins" }), amount),
+    el("div", { class: "actions" }, apply, button("Reset to starting balance", async () => { const u = who(); if (await confirmBox("Reset " + u.name + "?", "Their balance and stats go back to the start.", "Reset", true)) await save({ action: "reset", user_id: u.id }, "Account reset"); })));
+  form.addEventListener("submit", busy(apply, async () => { if (amount.value === "") throw new Error("Enter an amount."); await save({ action: mode, where, user_id: who().id, amount: amount.value }, "Balance updated"); }));
+
+  const NAMES = { starting_balance: "Starting wallet", starting_bank: "Starting bank", min_bet: "Smallest bet", max_bet: "Biggest bet", daily_min: "Daily reward from", daily_max: "Daily reward up to" };
+  const inputs = Object.fromEntries(Object.keys(NAMES).map((k) => [k, el("input", { type: "number", id: "eco-" + k, min: 0, step: 1, inputmode: "numeric", value: d.settings[k] })]));
+  const saveBtn = el("button", { type: "submit", class: "btn primary", text: "Save rules" });
+  const rules = el("form", { class: "box" }, el("div", { class: "eco-grid" }, Object.entries(NAMES).map(([k, t]) => el("div", {}, el("label", { class: "lbl", for: "eco-" + k, text: t }), inputs[k]))), el("div", { class: "actions" }, saveBtn));
+  rules.addEventListener("submit", busy(saveBtn, async () => save({ action: "settings", values: Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value])) }, "Rules saved")));
+
+  const filter = el("input", { type: "search", placeholder: "Find a name or ID", "aria-label": "Find an account", class: "eco-find" }), rows = el("div");
+  const draw = () => {
+    const q = filter.value.trim().toLowerCase(), found = d.accounts.filter((a) => !q || String(a.name).toLowerCase().includes(q) || String(a.id).includes(q));
+    rows.replaceChildren(list_(found.map((a) => el("li", { class: "eco-row" }, el("span", { class: "eco-rank", text: String(d.accounts.indexOf(a) + 1) }),
+      userCells(a, el("div", { class: "sub", text: "Wallet " + n(a.wallet) + " · Bank " + n(a.bank) + " · " + n(a.games) + " games" })),
+      el("b", { class: "eco-worth", text: n(a.wallet + a.bank) }),
+      button("Edit", async () => { const v = await askText({ title: "Set " + a.name + "'s wallet", label: "Coins (now " + n(a.wallet) + ")", placeholder: String(a.wallet), ok: "Save" }); if (v) await save({ action: "set", where: "wallet", user_id: a.id, amount: v }, "Wallet updated"); }, "sm"),
+      button("Delete", async () => { if (await confirmBox("Delete " + a.name + "'s account?", "Their coins and stats are removed.", "Delete", true)) await save({ action: "delete", user_id: a.id }, "Account deleted"); }, "sm danger"))),
+      d.accounts.length ? "No match." : "No accounts yet."));
+  };
+  filter.addEventListener("input", draw); draw();
+
+  const wipe = me.level >= 2 ? section("Danger zone", "Removes every account. A backup of the data file is saved first.",
+    el("p", {}, button("Wipe the economy", async () => { const v = await askText({ title: "Wipe every account?", label: "Type wipe to confirm", ok: "Wipe" }); if (v != null) await save({ action: "wipe", confirm: v }, "Economy wiped"); }, "danger"))) : null;
+  return [head("Economy", "Coins, accounts and game rules.", refreshBtn()), tiles, on,
+    section("Change a balance", null, form), section("Richest accounts", d.totals.accounts > d.accounts.length ? "Showing the top " + d.accounts.length + "." : null, filter, rows),
+    section("Rules", null, rules), wipe].filter(Boolean);
+};
+
+/* ── Health ── */
+VIEWS.health = async () => {
+  const d = await api("/api/x/health");
+  const all = d.sections.flatMap((s) => s.checks), count = (st) => all.filter((c) => c.status === st).length;
+  const word = { OK: "Fine", WARN: "Check", FAIL: "Broken" };
+  const dot = (st) => el("span", { class: "hl-dot " + st, role: "img", "aria-label": word[st] });
+  const line = (c) => el("li", { class: "hl-row" }, dot(c.status), el("div", { class: "grow" }, el("div", { class: "name", text: c.name }), el("div", { class: "sub", text: c.detail })));
+  const find = (name) => all.find((c) => c.name === name);
+  const bad = count("FAIL"), warn = count("WARN");
+  const summary = el("div", { class: "box hl-sum " + (bad ? "FAIL" : warn ? "WARN" : "OK") }, el("b", { text: bad ? bad + (bad === 1 ? " thing is broken" : " things are broken") : warn ? warn + (warn === 1 ? " thing to check" : " things to check") : "Everything looks fine" }),
+    el("span", { class: "muted", text: count("OK") + " checks passed · up " + span(d.uptime_s) }));
+
+  const keyRows = d.groq.map((k) => { const mark = dot(k.wait ? "WARN" : "OK"), sub = el("div", { class: "sub", text: k.hint + (k.wait ? " · rate limited for " + span(k.wait) : " · loaded") }); return { mark, sub, k, li: el("li", { class: "hl-row" }, mark, el("div", { class: "grow" }, el("div", { class: "name", text: k.name }), sub)) }; });
+  const test = button("Test keys", async () => {
+    const res = await post("/api/x/health/keys");
+    res.forEach((r, i) => { const row = keyRows[i]; if (!row) return; row.mark.className = "hl-dot " + r.status; row.mark.setAttribute("aria-label", word[r.status]); row.sub.textContent = row.k.hint + " · " + r.detail; });
+  }, "sm");
+
+  const tools = el("ul", { class: "rows" }, ["FFmpeg", "yt-dlp"].map(find).filter(Boolean).map(line));
+  const keys = d.groq.length ? el("ul", { class: "rows" }, keyRows.map((r) => r.li)) : empty("No Groq keys are set. Add GROQ_KEY to the .env file.");
+  const errors = d.errors.length ? el("ul", { class: "rows" }, d.errors.map((e) => el("li", { class: "hl-row" }, dot(e.level === "WARN" ? "WARN" : "FAIL"),
+    el("div", { class: "grow" }, el("pre", { class: "hl-err", text: e.text }), el("div", { class: "sub", text: e.level + " · " + e.time }))))) : empty("No errors or warnings logged.");
+  return [head("Health", "What the bot needs to run, and what has gone wrong lately.", refreshBtn()), summary,
+    el("div", { class: "hl-grid" }, section("Music tools", null, tools), section("Groq keys", null, keys, d.groq.length ? el("p", {}, test) : null)),
+    el("div", { class: "hl-grid" }, d.sections.map((s) => ({ name: s.name, checks: s.checks.filter((c) => !["FFmpeg", "yt-dlp", "Groq keys"].includes(c.name)) })).filter((s) => s.checks.length)
+      .map((s) => section(s.name, null, el("ul", { class: "rows" }, s.checks.map(line))))),
+    section("Recent errors", "Newest first. Keys and tokens are hidden.", errors)];
+};
 
 init();
 </script>
