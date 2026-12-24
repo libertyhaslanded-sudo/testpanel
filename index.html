@@ -2855,7 +2855,14 @@ VIEWS.music = async () => {
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
-  return [head("Music", "Control what is playing in voice.", serverSelect(d.servers, px.guild, (v) => { px.guild = v; reload(); })), d.yt_dlp ? null : el("p", { class: "notice", text: "yt-dlp is not installed on the bot's machine, so new songs cannot be added." }), playerGrid, joinBox, library].filter(Boolean);
+  const liveBox = el("div");
+  const paintLive = (r) => {
+    liveBox.replaceChildren(section("Live lyrics in bot status", "Pick one server. Its current lyric line shows in the bot's status while it plays.",
+      list_(r.guilds.map((g) => item(g.name, g.playing ? "Playing now" : "Not playing", toggle({ checked: g.id === r.selected, label: "Live lyrics status for " + g.name,
+        onChange: async (on) => paintLive(await post("/api/x/music/live", { guild_id: g.id, on })) }))), "The bot is not in a server.")));
+  };
+  api("/api/x/music/live").then(paintLive).catch(() => {});     // hidden for people without access
+  return [head("Music", "Control what is playing in voice.", serverSelect(d.servers, px.guild, (v) => { px.guild = v; reload(); })), d.yt_dlp ? null : el("p", { class: "notice", text: "yt-dlp is not installed on the bot's machine, so new songs cannot be added." }), playerGrid, joinBox, liveBox, library].filter(Boolean);
 };
 
 /* ── Economy ── */
