@@ -747,6 +747,22 @@
   @media (max-width: 52rem) { #shell { grid-template-rows: auto 1fr; align-content: start; } #shell > aside { align-self: start; } }
   /* ── Member record ── */
   .mb-card + h2 { margin-top: 1.25rem; }
+  .reuse { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .8rem; } .reuse span { min-width: 0; overflow-wrap: anywhere; }
+  .rc-pick { align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .rc-pick select { width: auto; min-width: 12rem; flex: 0 0 auto; }
+  .rc-hero ~ .sec > header { margin-bottom: .6rem; }
+  .rc-hero { padding: 1.4rem; } .rc-hero h2 { font-size: 2rem; margin: .1rem 0 1rem; } .rc-hero.gold h2 { color: #c9921a; }
+  .rc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1rem; margin: 0 0 .8rem; }
+  .rc-stats dt { color: var(--muted); font-size: .85rem; } .rc-stats dd { margin: 0; font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rc-rank { width: 1.4rem; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rc-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: .9rem; }
+  .rc-faces figure { margin: 0; display: grid; justify-items: center; gap: .35rem; text-align: center; min-width: 0; }
+  .rc-faces figcaption { font-size: .8rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rc-months { padding: 1rem 1.2rem; display: grid; gap: .6rem; }
+  .rc-month { display: grid; grid-template-columns: 2.6rem 1fr minmax(0, 11rem); gap: .7rem; align-items: center; }
+  .rc-month i { display: block; height: .6rem; border-radius: 1rem; background: var(--line); overflow: hidden; }
+  .rc-month i b { display: block; height: 100%; border-radius: inherit; background: var(--signal); }
+  .rc-month > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mb-card img { max-width: 100%; display: block; animation: fade-in .3s ease; }
   .mb-state i { width: .7rem; height: .7rem; border-radius: 50%; flex: none; background: var(--ok); }
   .mb-state.warn i { background: var(--warn); } .mb-state.bad i { background: var(--signal); }
@@ -1287,12 +1303,12 @@ VIEWS.access = async () => {
 /* ════════════ Moderation ════════════ */
 let modResult = null, modBans = null;
 VIEWS.moderation = async () => {
-  const saved = store.get("agent47.mod.guild");
+  const saved = px.guild;
   const d = await api("/api/moderation" + (saved ? "?guild=" + encodeURIComponent(saved) : ""));
   if (!d.guild_id) return [head("Moderation", "The bot is not in any server yet.")];
-  store.set("agent47.mod.guild", d.guild_id);
+  px.guild = d.guild_id;
   const gid = d.guild_id;
-  const pickServer = (v) => { store.set("agent47.mod.guild", v); modResult = null; modBans = null; reload(); };
+  const pickServer = (v) => { px.guild = v; modResult = null; modBans = null; reload(); };
 
   // where the command runs (some commands also post in the channel)
   const chanSel = el("select", { id: "mod-chan", "aria-label": "Channel the command runs in" }, el("option", { value: "", text: "Automatic" }));
@@ -1386,10 +1402,10 @@ VIEWS.moderation = async () => {
 
 /* ════════════ Responses ════════════ */
 VIEWS.responses = async () => {
-  const saved = store.get("agent47.resp.guild");
+  const saved = px.guild;
   const d = await api("/api/responses" + (saved ? "?guild=" + encodeURIComponent(saved) : ""));
   if (!d.guild_id) return [head("Responses", "The bot is not in any server yet.")];
-  store.set("agent47.resp.guild", d.guild_id);
+  px.guild = d.guild_id;
   const gid = d.guild_id; let editing = null;
   const act = el("input", { type: "text", id: "rs-act", maxlength: 200, placeholder: "What should trigger it", autocomplete: "off" });
   const title = el("input", { type: "text", id: "rs-title", maxlength: 256, placeholder: "Title of the embed", autocomplete: "off" });
@@ -1426,7 +1442,7 @@ VIEWS.responses = async () => {
     rm.addEventListener("click", busy(rm, async () => { if (!(await confirmBox("Delete this auto response?", "\"" + r.activation + "\" will stop replying.", "Delete", true))) return; await del("/api/responses/" + gid + "/" + r.id); toast("Deleted."); reload(); }));
     return el("li", {}, el("div", { class: "grow" }, el("div", { class: "name", text: r.activation }), el("div", { class: "clamp", text: r.response }), el("div", { class: "sub", text: (r.condition === "exact" ? "Exact match" : "Contains") + ", " + (r.format === "embed" ? "embed" : "plain text") })), sw, edit, rm);
   }));
-  return [head("Responses", "Automatic replies to messages containing (or exactly matching) a trigger. Saved per server.", serverSelect(d.servers, gid, (v) => { store.set("agent47.resp.guild", v); reload(); }), refreshBtn()),
+  return [head("Responses", "Automatic replies to messages containing (or exactly matching) a trigger. Saved per server.", serverSelect(d.servers, gid, (v) => { px.guild = v; reload(); }), refreshBtn()),
     form, el("div", { style: "margin-top:1.5rem" }, d.items.length ? rows : empty("No auto responses in this server yet."))];
 };
 
@@ -1529,8 +1545,8 @@ VIEWS.tools = async () => {
   // Run any bot command
   if (lvl2) {
     const cg = el("select", { id: "cmd-g", "aria-label": "Server" }, o.servers.map((x) => el("option", { value: x.id, text: x.name }))), cc = el("select", { id: "cmd-c", "aria-label": "Channel" }, el("option", { value: "", text: "Automatic" }));
-    cg.value = store.get("agent47.cmd.guild") || (o.servers[0] ? o.servers[0].id : "");
-    const loadCh = async () => { store.set("agent47.cmd.guild", cg.value); cc.replaceChildren(el("option", { value: "", text: "Automatic" })); if (!cg.value) return;
+    cg.value = o.servers.some((x) => x.id === px.guild) ? px.guild : (o.servers[0] ? o.servers[0].id : "");
+    const loadCh = async () => { px.guild = cg.value; cc.replaceChildren(el("option", { value: "", text: "Automatic" })); if (!cg.value) return;
       try { const ch = await api("/api/channels/" + cg.value); cc.replaceChildren(el("option", { value: "", text: "Automatic" }), ...ch.map((x) => el("option", { value: x.id, text: "#" + x.name }))); } catch {} };
     cg.addEventListener("change", loadCh); loadCh();
     const names = el("datalist", { id: "cmd-names" }); api("/api/commands").then((l) => { for (const c of l) names.append(el("option", { value: c.name, text: c.help })); }).catch(() => {});
@@ -1696,10 +1712,11 @@ function draft(name, fields, watch) {
   const clear = () => { store.del(key); for (const [k, f] of Object.entries(fields)) write(f, blank[k]); note.hidden = true; };
   note.append(el("button", { type: "button", class: "btn quiet sm", text: "Discard", onclick: () => { clear(); reload(); } }));
   for (const n of watch) for (const ev of ["input", "change", "click"]) n.addEventListener(ev, () => setTimeout(save, 0));
-  return { note, clear };
+  const apply = (values) => { for (const [k, f] of Object.entries(fields)) if (k in values) write(f, values[k]); note.hidden = true; save(); };
+  return { note, clear, snapshot, apply };
 }
 function forgetLocal() {                        // on sign-out, nothing typed or viewed stays behind
-  try { for (const k of Object.keys(localStorage)) if (k.startsWith(DRAFT) || k.startsWith("agent47.member.")) localStorage.removeItem(k); } catch {}
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith(DRAFT) || k.startsWith("agent47.member.") || k.startsWith("agent47.last.")) localStorage.removeItem(k); } catch {}
 }
 
 /* ── Command bar: ⌘K or Ctrl+K ── */
@@ -1811,7 +1828,9 @@ async function init() {
 Object.assign(ICONS, { members: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 4-6 8-6s8 2 8 6z", cases: "M6 3h9l4 4v14H6zM9 11h7M9 15h7",
   analytics: "M5 20v-7M12 20V4M19 20v-11", announce: "M3 10v4h4l10 5V5L7 10z", setup: "M4 7h16M4 17h16M9 4v6M15 14v6" });
 TABS.push(["members", "Members"], ["cases", "Cases"], ["analytics", "Analytics"], ["announce", "Announce"], ["setup", "Setup"]);
-const px = { guild: "" };
+const GUILD_KEY = "agent47.dashboard.guild";
+let pickedGuild = store.get(GUILD_KEY);
+const px = { get guild() { return pickedGuild; }, set guild(v) { pickedGuild = v || ""; if (pickedGuild) store.set(GUILD_KEY, pickedGuild); } };   // every tab shares this
 const field = (label, node) => el("label", { style: "display:block;margin-bottom:.8rem" }, el("span", { class: "lbl", text: label }), node);
 const options = (list, value, attrs = {}) => { const s = el("select", attrs, list.map((x) => el("option", { value: x.id, text: x.name }))); s.value = value; return s; };
 const button = (text, fn, cls = "") => { const b = el("button", { type: "button", class: "btn " + cls, text }); b.addEventListener("click", busy(b, fn)); return b; };
@@ -2186,7 +2205,24 @@ function giveawayPreview(read) {
 VIEWS.community = async () => {
   const d = await api("/api/x/community?guild=" + px.guild); px.guild = d.guild_id;
   const kept = {};
-  const run = async (body, ask) => { if (ask && !(await confirmBox(ask, "This happens on your server now.", "Yes", true))) return; const r = await post("/api/x/community", { guild_id: px.guild, ...body }); if (kept[body.action]) kept[body.action].clear(); if (!r.undo) toast("Done"); reload(); };
+  /* what was used last time, per server. Dates are left out: by now they are in the past. */
+  const lastKey = (kind) => "agent47.last." + kind + "." + px.guild;
+  const lastUsed = (kind) => { try { return JSON.parse(store.get(lastKey(kind))) || null; } catch { return null; } };
+  const remember = (action) => {
+    const kind = action === "give" ? "giveaway" : action === "poll" ? "poll" : ""; if (!kind) return;
+    const v = kept[action].snapshot();
+    if (kind === "giveaway") {
+      if (v.gend) { const from = v.gstart ? new Date(v.gstart).getTime() : Date.now(), m = Math.round((new Date(v.gend).getTime() - from) / 60000); if (m > 0) v.mins = String(m); }
+      delete v.gstart; delete v.gend;
+    }
+    store.set(lastKey(kind), JSON.stringify(v));
+  };
+  const reuse = (kind, label, title, paint) => {
+    const v = lastUsed(kind); if (!v) return null;
+    return el("p", { class: "reuse" }, button(label, async () => { kept[kind === "giveaway" ? "give" : "poll"].apply(v); paint(); toast("Filled in. Check it, then start."); }, "sm"),
+      el("span", { class: "muted small", text: title(v) || "" }));
+  };
+  const run = async (body, ask) => { if (ask && !(await confirmBox(ask, "This happens on your server now.", "Yes", true))) return; const r = await post("/api/x/community", { guild_id: px.guild, ...body }); if (kept[body.action]) { remember(body.action); kept[body.action].clear(); } if (!r.undo) toast("Done"); reload(); };
   const txt = (type = "text", value = "") => el("input", { type, value });
   const chan = () => options(d.channels, d.channels[0] && d.channels[0].id);
   const gc = chan(), prize = txt(), mins = txt("number", 60), wins = txt("number", 1);
@@ -2241,6 +2277,11 @@ VIEWS.community = async () => {
   // each form keeps its own draft, inside its own section of the page
   const [, giveSec, pollSec, eventSec] = page;
   const chips = [...roleChips.querySelectorAll(".chip")], ids = d.roles.map((r) => r.id);
+  const usual = (kind, map) => {                 // channel, winners and length start as they were last time (never pings or the prize)
+    const v = lastUsed(kind); if (!v) return;
+    for (const [k, f] of Object.entries(map)) if (v[k] && (f.tagName !== "SELECT" || [...f.options].some((o) => o.value === v[k]))) f.value = v[k];
+  };
+  usual("giveaway", { gc, wins, mins }); usual("poll", { pc, hours });
   kept.give = draft("giveaway", { gc, prize, wins, gstart, gend, mins, gdesc, gimg, gbanner, gfoot, gping,
     roles: { get: () => [...proles], set: (v) => { proles.clear(); for (const id of v) if (ids.includes(id)) proles.add(id); chips.forEach((c, i) => c.setAttribute("aria-pressed", String(proles.has(ids[i])))); } },
     users: { get: () => [...pusers.values()], set: (v) => { pusers.clear(); for (const u of v) pusers.set(u.id, u); drawUsers(); } },
@@ -2248,6 +2289,9 @@ VIEWS.community = async () => {
   kept.poll = draft("poll", { pc, q, answers, hours, multi: multi.querySelector("input") }, [pollSec]);
   kept.event = draft("event", { name, at, voice, place, desc }, [eventSec]);
   giveSec.insertBefore(kept.give.note, giveSec.children[1]); pollSec.insertBefore(kept.poll.note, pollSec.children[1]); eventSec.insertBefore(kept.event.note, eventSec.children[1]);
+  const again = reuse("giveaway", "Use last giveaway", (v) => v.prize, pre.paint), pollAgain = reuse("poll", "Use last poll", (v) => v.q, () => {});
+  if (again) giveSec.insertBefore(again, kept.give.note);
+  if (pollAgain) pollSec.insertBefore(pollAgain, kept.poll.note);
   pre.paint();
   return page;
 };
@@ -2528,7 +2572,7 @@ VIEWS.music = async () => {
   const mine = navSeq;
   let at = performance.now(), seq = 0, loading = false, drag = null, volBusy = false, localArt = {}, queueSig = null, chanSig = null;
   let seeking = false, seekN = 0;
-  let frame = null, listSig = null, frameVid = "", ytTime = null, ytFixed = 0, badVid = "", videoOn = store.get("agent47.dashboard.video") !== "off";
+  let frame = null, listSig = null, frameVid = "", ytTime = null, ytDur = 0, ytFixes = 0, ytFixed = 0, badVid = "", videoOn = store.get("agent47.dashboard.video") !== "off";
   let lyricsOn = store.get("agent47.dashboard.lyrics") !== "off";
 
   /* ── player card ── */
@@ -2650,7 +2694,7 @@ VIEWS.music = async () => {
 
   /* ── video: a muted YouTube player kept in step with the bot ── */
   const yt = (func, ...args) => frame && frame.contentWindow && frame.contentWindow.postMessage(JSON.stringify({ event: "command", func, args }), YT);
-  function dropVideo() { if (frame) frame.remove(); frame = null; frameVid = ""; ytTime = null; stage.classList.remove("video"); }
+  function dropVideo() { if (frame) frame.remove(); frame = null; frameVid = ""; ytTime = null; ytDur = 0; ytFixes = 0; stage.classList.remove("video"); }
   function video() {
     const vid = videoOn && d.current && d.current.video_id !== badVid ? d.current.video_id : "";
     if (!vid) return dropVideo();
@@ -2668,7 +2712,12 @@ VIEWS.music = async () => {
       stage.append(f); stage.classList.add("video");
     } else {
       yt(d.playing ? "playVideo" : "pauseVideo");
-      if (ytTime != null && Math.abs(ytTime - position()) > 2 && performance.now() - ytFixed > 4000) { ytFixed = performance.now(); ytTime = null; yt("seekTo", position(), true); }
+      // an ad reports its own clock and length, and seeking at it over and over breaks the player: leave it to finish
+      const ad = ytDur > 0 && d.current.duration > 0 && Math.abs(ytDur - d.current.duration) > 8;
+      if (ytTime != null && !ad) {
+        if (Math.abs(ytTime - position()) <= 2) ytFixes = 0;
+        else if (performance.now() - ytFixed > (ytFixes < 2 ? 4000 : 30000)) { ytFixes++; ytFixed = performance.now(); ytTime = null; yt("seekTo", position(), true); }
+      }
     }
   }
   const onMsg = (e) => {
@@ -2677,6 +2726,7 @@ VIEWS.music = async () => {
     if (m.event === "onError") { badVid = frameVid; return dropVideo(); }                        // some videos cannot be embedded: show the cover
     frame.classList.add("ready");
     if (m.info && typeof m.info.currentTime === "number") ytTime = m.info.currentTime;
+    if (m.info && typeof m.info.duration === "number") ytDur = m.info.duration;
   };
   window.addEventListener("message", onMsg);
 
@@ -2800,6 +2850,64 @@ VIEWS.economy = async () => {
   return [head("Economy", "Coins, accounts and game rules.", refreshBtn()), tiles, on,
     section("Change a balance", null, form), section("Richest accounts", d.totals.accounts > d.accounts.length ? "Showing the top " + d.accounts.length + "." : null, filter, rows),
     section("Rules", null, rules), wipe].filter(Boolean);
+};
+
+/* ════════════ Recap and yearbook ════════════ */
+Object.assign(ICONS, { recap: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6" });
+TABS.splice(TABS.findIndex((t) => t[0] === "community") + 1, 0, ["recap", "Recap"]);
+const recapSel = { year: false, period: "" };
+const monthName = (key, style = "long") => new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, 1).toLocaleDateString(undefined, style === "short" ? { month: "short" } : { month: "long", year: "numeric" });
+VIEWS.recap = async () => {
+  const ask = () => api("/api/x/recap?guild=" + px.guild + (recapSel.period ? "&period=" + recapSel.period : ""));
+  let d;
+  try { d = await ask(); }
+  catch (e) { if (!recapSel.period) throw e; recapSel.period = ""; d = await ask(); }   // that period belonged to another server
+  px.guild = d.guild_id;
+  const r = d.report, n = (v) => Number(v).toLocaleString();
+  recapSel.year = r.year; recapSel.period = r.period;
+  const seg = el("div", { class: "seg", role: "group", "aria-label": "Month or year" });
+  const pickKind = (v) => { if ((v === "year") === r.year) return; recapSel.period = v === "year" ? d.years[0] : d.months[0]; reload(); };
+  segmented(seg, [["month", "Monthly recap"], ["year", "Yearbook"]], r.year ? "year" : "month", pickKind);
+  const which = options((r.year ? d.years : d.months).map((k) => ({ id: k, name: r.year ? k : monthName(k) })), r.period, { "aria-label": r.year ? "Year" : "Month" });
+  which.addEventListener("change", () => { recapSel.period = which.value; reload(); });
+
+  const hero = el("div", { class: "rc-hero panel" + (r.year ? " gold" : "") }, el("p", { class: "muted", text: r.year ? "Yearbook" : "Monthly recap" }), el("h2", { text: r.label }),
+    el("dl", { class: "rc-stats" }, [["Messages", r.messages], ["People chatting", r.active], ["Hours in voice", r.voice_hours], ["Songs played", r.songs_played], ["New members", r.new_count]]
+      .map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: n(v) })))),
+    r.busiest_day ? el("p", { class: "muted small", text: "Busiest day " + new Date(r.busiest_day.date + "T12:00").toLocaleDateString(undefined, { month: "long", day: "numeric" }) + " with " + n(r.busiest_day.value) + " messages" }) : null,
+    r.since ? el("p", { class: "muted small", text: "Messages, voice and songs are counted from " + new Date(r.since * 1000).toLocaleDateString() + "." })
+      : el("p", { class: "muted small", text: "Messages, voice and songs are counted from now on." }));
+
+  const ranked = (title, list, unit, none) => section(title, null, list_(list.map((x, i) => el("li", {}, el("span", { class: "rc-rank", text: String(i + 1) }), "avatar" in x ? avatar(x.avatar) : null,
+    el("div", { class: "grow" }, el("div", { class: "name", text: x.name || x.title }), x.artist ? el("div", { class: "sub", text: x.artist }) : null), el("b", { text: n(x.value) + unit }))), none));
+  const faces = (title, about, people) => people.length ? section(title, about, el("div", { class: "rc-faces" }, people.map((p) => el("figure", {}, avatar(p.avatar), el("figcaption", { text: p.name }))))) : null;
+  const peak = Math.max(1, ...r.months.map((m) => m.messages));
+  const months = r.year && r.months.length ? section("Month by month", null, el("div", { class: "panel rc-months" }, r.months.map((m) => el("div", { class: "rc-month" },
+    el("span", { text: monthName(m.month, "short") }), el("i", {}, el("b", { style: "width:" + Math.max(2, m.messages / peak * 100) + "%" })), el("span", { class: "muted small", text: n(m.messages) + (m.top ? " · " + m.top.name : "") }))))) : null;
+  const kinds = Object.entries(r.cases);
+
+  let post_ = null;
+  if (me.level >= 2) {
+    const chan = options([{ id: "", name: "Choose a channel" }, ...d.channels], d.channel || "", { "aria-label": "Channel" });
+    const sw = toggle({ checked: d.auto, label: "Post automatically", onChange: async (v) => { await post("/api/x/recap", { guild_id: px.guild, action: "settings", channel: chan.value, auto: v }); toast(v ? "It will post by itself" : "Automatic posting is off"); } });
+    chan.addEventListener("change", async () => { const on = sw.querySelector("input").checked && !!chan.value;
+      try { await post("/api/x/recap", { guild_id: px.guild, action: "settings", channel: chan.value, auto: on }); sw.querySelector("input").checked = on; } catch (e) { toast(e.message, true); } });
+    post_ = section("Post to Discord", null, el("div", { class: "box" }, field("Channel", chan),
+      setting("Post automatically", "Last month on the 1st, and the yearbook on January 1.", sw),
+      el("div", { class: "actions" }, button("Post " + (r.year ? "the yearbook" : "this recap") + " now", async () => {
+        if (!chan.value) throw new Error("Choose a channel first.");
+        if (!(await confirmBox("Post " + r.label + "?", "Everyone in that channel can see it. Nobody gets pinged.", "Post", false))) return;
+        await post("/api/x/recap", { guild_id: px.guild, action: "post", channel: chan.value, period: r.period }); toast("Posted");
+      }, "primary"))));
+  }
+  return [head("Recap", "Your server's month and year at a glance.", serverSelect(d.servers, px.guild, (v) => { px.guild = v; recapSel.period = ""; reload(); }), refreshBtn()),
+    el("div", { class: "actions rc-pick" }, seg, which), hero, months,
+    ranked("Top chatters", r.chatters, "", "No messages counted yet."), ranked("Most time in voice", r.voices, " h", "No voice time counted yet."),
+    ranked("Busiest channels", r.channels, "", "No messages counted yet."), ranked("Most played", r.songs, "×", "No songs counted yet."),
+    r.djs.length ? ranked("Top DJs", r.djs, " songs", "") : null,
+    faces("New faces", "Joined in this period and still here.", r.new), faces("Here the longest", null, r.veterans),
+    kinds.length ? section("Moderation", "Only visible here. It is left out of the Discord post.", list_(kinds.map(([k, v]) => el("li", {}, el("div", { class: "grow", text: k }), el("b", { text: n(v) }))), "")) : null,
+    post_].filter(Boolean);
 };
 
 /* ── Health ── */
