@@ -324,6 +324,13 @@
   .group-title { border-bottom: 0; margin: 1.7rem 0 .6rem .35rem; padding: 0; }
   .head { border-bottom-color: var(--g-sep); }
 
+  /* Glass checkboxes */
+  input.check { appearance: none; -webkit-appearance: none; width: 1.25rem; height: 1.25rem; flex: none; margin: 0; padding: 0; cursor: pointer; border-radius: 7px; display: grid; place-content: center;
+    background: linear-gradient(135deg, var(--g-fill-hi), var(--g-fill) 45%, var(--g-fill-lo)); border: 1px solid var(--g-line); box-shadow: inset 1px 1px 0 var(--g-edge), inset -1px -1px 0 var(--g-edge-lo); }
+  input.check:checked, input.check:indeterminate { background: var(--signal); }
+  input.check:checked::after { content: ""; width: .3rem; height: .6rem; border: solid var(--on-signal); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  input.check:indeterminate::after { content: ""; width: .6rem; height: 2px; background: var(--on-signal); }
+
   /* Floating glass sidebar */
   #shell { grid-template-columns: 17rem minmax(0, 1fr); }
   aside { top: .75rem; height: calc(100vh - 1.5rem); margin: .75rem 0 .75rem .75rem; border-radius: 28px; padding: 1.2rem .8rem; }
@@ -2234,7 +2241,7 @@ VIEWS.community = async () => {
       toast("Deleted " + r.deleted + (r.deleted === 1 ? " invite" : " invites") + (r.failed ? ", " + r.failed + " failed" : ""), !!r.failed); reload();
     };
     const many = (n) => n + (n === 1 ? " invite" : " invites");
-    const all = el("input", { type: "checkbox", "aria-label": "Select all invites" });
+    const all = el("input", { type: "checkbox", class: "check", "aria-label": "Select all invites" });
     const delPicked = button("Delete selected", () => wipe([...picked], "Delete " + many(picked.size) + "?"), "sm danger");
     const sync = () => {
       delPicked.disabled = !picked.size; delPicked.textContent = picked.size ? "Delete selected (" + picked.size + ")" : "Delete selected";
@@ -2242,7 +2249,7 @@ VIEWS.community = async () => {
     };
     all.addEventListener("change", () => { for (const [code, b] of boxes) { b.checked = all.checked; all.checked ? picked.add(code) : picked.delete(code); } sync(); });
     const rows = invites.map((i) => {
-      const box = el("input", { type: "checkbox", "aria-label": "Select invite " + i.code, style: "width:1.1rem;height:1.1rem;flex:none" });
+      const box = el("input", { type: "checkbox", class: "check", "aria-label": "Select invite " + i.code });
       box.addEventListener("change", () => { box.checked ? picked.add(i.code) : picked.delete(i.code); sync(); });
       boxes.push([i.code, box]);
       const row = item(i.code + " · " + i.uses + " uses", "by " + i.by + " · #" + i.channel, button("Revoke", () => run({ action: "invite_delete", id: i.code }, "Revoke " + i.code + "?"), "sm danger"));
@@ -2637,6 +2644,21 @@ VIEWS.music = async () => {
     query.placeholder = "Search " + (v === "soundcloud" ? "SoundCloud" : "YouTube") + ", or paste a link"; };
   pickSource(source);
   const addForm = el("form", { class: "box mu-add" }, el("label", { class: "lbl", for: "mu-q", text: "Add to the queue" }), sourceSeg, el("div", { class: "mu-row" }, query, addBtn));
+  const picker_ = el("input", { type: "file", multiple: true, hidden: true, accept: ".mp3,.wav,.ogg,.flac,.m4a,.aac,.opus,.webm" });
+  const upBtn = el("button", { type: "button", class: "btn sm", text: "Play files from this device", onclick: () => picker_.click() });
+  picker_.addEventListener("change", async () => {
+    const files = [...picker_.files], guild = px.guild; picker_.value = ""; upBtn.disabled = true;
+    for (const [n, f] of files.entries()) {
+      upBtn.textContent = "Uploading " + (n + 1) + " of " + files.length + "…";
+      try {
+        if (f.size > 50 * 1048576) throw new Error("it is over 50 MB.");
+        const r = await api("/api/x/music/upload?guild=" + guild + "&name=" + encodeURIComponent(f.name), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f });
+        toast("Added " + r.title); await load();
+      } catch (e) { toast(f.name + ": " + e.message, true); }
+    }
+    upBtn.disabled = false; upBtn.textContent = "Play files from this device";
+  });
+  addForm.append(el("p", {}, upBtn), picker_);
   addForm.addEventListener("submit", busy(addBtn, async () => {
     if (!query.value.trim()) return;
     addBtn.textContent = "Searching…";
