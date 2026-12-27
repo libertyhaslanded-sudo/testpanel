@@ -781,6 +781,12 @@
   .mb-roles .chip { display: inline-flex; align-items: center; gap: .4rem; } .mb-roles .chip[hidden] { display: none; }
   .mb-roles .chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
   .mb-dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--muted); }
+  /* Soft bottom edge: content fades and blurs out instead of being cut off */
+  #edge-fade { position: fixed; bottom: 0; height: calc(5rem + env(safe-area-inset-bottom, 0px)); pointer-events: none; z-index: 20; opacity: 0; transition: opacity .35s ease;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 85%, transparent));
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    -webkit-mask-image: linear-gradient(transparent, #000 75%); mask-image: linear-gradient(transparent, #000 75%); }
+  #edge-fade.on { opacity: 1; }
 </style>
 </head>
 <body>
@@ -2927,7 +2933,14 @@ VIEWS.recap = async () => {
   recapSel.year = r.year; recapSel.period = r.period;
   const seg = el("div", { class: "seg", role: "group", "aria-label": "Month or year" });
   const pickKind = (v) => { if ((v === "year") === r.year) return; recapSel.period = v === "year" ? d.years[0] : d.months[0]; reload(); };
-  segmented(seg, [["month", "Monthly recap"], ["year", "Yearbook"]], r.year ? "year" : "month", pickKind);
+  const rcTabs = [["month", "Monthly recap"], ["year", "Yearbook"]], kind = r.year ? "year" : "month", was = recapSel.shown || kind;
+  recapSel.shown = kind;
+  segmented(seg, rcTabs, was, pickKind);
+  if (was !== kind) setTimeout(() => {
+    segmented(seg, rcTabs, kind, pickKind);
+    const pill = seg.querySelector(".pill");
+    if (!reducedMotion && pill.animate) pill.animate([{ scale: "1 1" }, { scale: "1.14 1.2", offset: .4 }, { scale: "1 1" }], { duration: 550, easing: "cubic-bezier(.3,1.4,.5,1)" });
+  }, 60);
   const which = options((r.year ? d.years : d.months).map((k) => ({ id: k, name: r.year ? k : monthName(k) })), r.period, { "aria-label": r.year ? "Year" : "Month" });
   which.addEventListener("change", () => { recapSel.period = which.value; reload(); });
 
@@ -3000,6 +3013,42 @@ VIEWS.health = async () => {
 };
 
 init();
+
+/* ── Bottom edge fade ── */
+(() => {
+  const view = document.getElementById("view"), fade = document.body.appendChild(Object.assign(document.createElement("div"), { id: "edge-fade" }));
+  fade.setAttribute("aria-hidden", "true");
+  const paint = () => {
+    const box = view.getBoundingClientRect(), more = document.documentElement.scrollHeight - window.scrollY - window.innerHeight > 8;
+    fade.style.left = box.left + "px"; fade.style.width = box.width + "px";
+    fade.classList.toggle("on", box.width > 0 && more);
+  };
+  addEventListener("scroll", paint, { passive: true }); addEventListener("resize", paint);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(paint); ro.observe(view); ro.observe(document.body); }
+})();
+
+/* ── Text that changes after a toggle eases in ── */
+(() => {
+  if (reducedMotion || !Element.prototype.animate) return;
+  const view = document.getElementById("view");
+  let until = 0;
+  const mark = (e) => { if (e.target.closest && e.target.closest(".seg, .sw, select")) until = performance.now() + 2500; };
+  document.addEventListener("click", mark, true); document.addEventListener("change", mark, true);
+  const ease = (node) => {
+    if (node.matches(".seg, .sw, select, input, textarea, iframe")) return;          // the controls themselves stay put
+    if (node.querySelector(".seg")) return [...node.children].forEach(ease);
+    node.animate([{ opacity: 0, filter: "blur(6px)", translate: "0 6px" }, { opacity: 1, filter: "blur(0px)", translate: "0 0" }], { duration: 480, easing: "cubic-bezier(.22,1,.36,1)" });
+  };
+  new MutationObserver((list) => {
+    if (performance.now() > until) return;
+    const changed = new Set();
+    for (const m of list) {
+      if (m.type === "characterData") changed.add(m.target.parentElement);
+      else for (const n of m.addedNodes) changed.add(n.nodeType === 1 ? n : m.target);
+    }
+    for (const node of changed) if (node && node !== view && node.isConnected) ease(node);
+  }).observe(view, { childList: true, characterData: true, subtree: true });
+})();
 </script>
 </body>
 </html>
