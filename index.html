@@ -823,6 +823,68 @@
   #view :where(div, form, p) + :where(.list, .box, div:has(> .list:first-child)) { margin-top: .75rem; }
   #view :where(h2) + :where(div) { margin-top: .75rem; }
   #view :where(.field) + :where(.btn) { margin-top: .75rem; }
+  /* ── Security, Levels, VoiceMaster, permissions, anomaly, system ── */
+  .sx-lock { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; transition: border-color .4s ease, box-shadow .4s ease; }
+  .sx-lock .grow { flex: 1 1 14rem; display: grid; } .sx-lock b { font-size: 1.2rem; font-stretch: 125%; }
+  .sx-lock-ico { width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, transparent); transition: background-color .4s ease, color .4s ease; }
+  .sx-lock-ico svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; animation: sx-pop .6s var(--spring); }
+  .sx-lock.locked { border-color: var(--signal); box-shadow: inset 1px 1px 0 var(--g-edge), 0 0 0 1px var(--signal), var(--g-shadow); }
+  .sx-lock.locked .sx-lock-ico { color: var(--signal); background: color-mix(in srgb, var(--signal) 18%, transparent); animation: sx-ring 1.8s ease-out infinite; }
+  @keyframes sx-pop { from { transform: scale(.4) rotate(-14deg); } }
+  @keyframes sx-ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 55%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
+  .sx-adv { margin-top: .75rem; } .sx-adv > * + * { margin-top: .6rem; }
+  .sx-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .8rem; align-items: end; }
+  .panel + .box { margin-top: .75rem; }
+  .sx-pick { position: relative; z-index: 3; }
+  .sx-rank { animation: sx-in .5s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(min(var(--i), 12) * 35ms); }
+  @keyframes sx-in { from { opacity: 0; transform: translateY(8px); } }
+  .sx-pos { width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 700; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sx-pos.top { color: var(--ink); background: linear-gradient(180deg, var(--g-fill-hi), var(--g-fill)); box-shadow: inset 1px 1px 0 var(--g-edge), 0 4px 10px rgba(0,0,0,.14); }
+  .sx-bar { height: 7px; border-radius: 99px; overflow: hidden; margin: .3rem 0; background: color-mix(in srgb, var(--ink) 11%, transparent); }
+  .sx-bar i { display: block; height: 100%; width: calc(var(--w) * 100%); border-radius: inherit; background: var(--signal); transform-origin: left; animation: sx-grow .9s cubic-bezier(.22,1,.36,1) both; animation-delay: .15s; }
+  @keyframes sx-grow { from { transform: scaleX(0); } }
+  .sx-lvl { text-align: right; flex: none; display: grid; font-variant-numeric: tabular-nums; }
+  .sx-total { font-variant-numeric: tabular-nums; }
+  .sx-hub { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; } .sx-hub .grow { flex: 1 1 14rem; }
+  .sx-wave { display: flex; align-items: center; justify-content: center; gap: 3px; width: 1.6rem; height: 1.6rem; flex: none; }
+  .sx-wave i { width: 3px; height: .4rem; border-radius: 9px; background: var(--muted); }
+  .sx-wave.on i { background: var(--ok); animation: sx-wave 1s ease-in-out infinite alternate; } .sx-wave.on i:nth-child(2) { animation-delay: -.6s; } .sx-wave.on i:nth-child(3) { animation-delay: -.3s; }
+  @keyframes sx-wave { to { height: 1.3rem; } }
+  .sx-swatch { width: .9rem; height: .9rem; border-radius: 50%; flex: none; background: var(--muted); }
+  .sx-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .5rem; }
+  .sx-check { display: flex; align-items: center; gap: .7rem; padding: .65rem .8rem; border-radius: 16px; cursor: pointer; border: 1px solid var(--g-line); background: var(--field-bg); transition: transform .4s var(--spring), border-color .25s ease; }
+  .sx-check:active { transform: scale(.97); } .sx-check:has(input:checked) { border-color: var(--signal); }
+  .sx-check input:checked { animation: sx-pop .45s var(--spring); }
+  .sx-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); gap: 1rem; margin-top: .75rem; }
+  .sx-charthead { display: flex; justify-content: space-between; gap: .6rem; align-items: center; }
+  :root { --sx-usual: #2f5fb3; } :root[data-eff="dark"] { --sx-usual: #4a7fd6; }
+  .sx-legend { display: flex; gap: 1rem; font-size: .8rem; color: var(--muted); margin: .25rem 0 .2rem; } .sx-legend span { display: flex; align-items: center; gap: .4rem; }
+  .sx-legend i { width: 1.1rem; border-top: 2px solid var(--signal); } .sx-legend i.usual { border-top: 2px dashed var(--sx-usual); }
+  .sx-plot { position: relative; height: 9rem; padding-top: 2.1rem; touch-action: pan-y; cursor: crosshair; }
+  .sx-plot svg { width: 100%; height: 100%; display: block; overflow: visible; border-bottom: 1px solid var(--g-sep); }
+  .sx-plot path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .sx-plot .sx-now { stroke: var(--signal); } .sx-plot .sx-usual { stroke: var(--sx-usual); stroke-dasharray: 5 4; }
+  .sx-plot.draw svg { animation: sx-draw 1.1s cubic-bezier(.4,0,.2,1) both; }
+  @keyframes sx-draw { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
+  .sx-plot .guide { position: absolute; top: 2.1rem; bottom: 0; width: 1px; background: var(--ink); opacity: 0; pointer-events: none; }
+  .sx-plot .tip { position: absolute; top: 0; transform: translateX(-50%); display: flex; gap: .6rem; white-space: nowrap; padding: .3rem .8rem; border-radius: 999px; font-size: .8rem; color: #fff; opacity: 0; pointer-events: none; transition: opacity .15s ease;
+    background: linear-gradient(180deg, rgba(58,58,66,.92), rgba(24,24,28,.94)); box-shadow: inset 1px 1px 0 rgba(255,255,255,.25), 0 8px 22px rgba(0,0,0,.35); }
+  .sx-plot .tip span { color: rgba(255,255,255,.7); }
+  .sx-plot.show .guide { opacity: .3; } .sx-plot.show .tip { opacity: 1; }
+  .sx-hours { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; height: 7rem; }
+  .sx-hour { border: 0; padding: 0; background: transparent; cursor: pointer; display: flex; align-items: flex-end; height: 100%; }
+  .sx-hour i { display: block; width: 100%; height: max(2px, calc(var(--h) * 100%)); border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--sx-usual) 55%, transparent); transform-origin: bottom; transition: background-color .2s ease; }
+  .sx-hours.draw i { animation: sx-rise .7s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i) * 18ms); }
+  @keyframes sx-rise { from { transform: scaleY(0); } }
+  .sx-hour:hover i, .sx-hour:focus-visible i { background: var(--sx-usual); } .sx-hour.cur i { background: var(--signal); }
+  .sx-table { max-height: 18rem; overflow: auto; } .sx-table table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .sx-table th, .sx-table td { text-align: right; padding: .25rem .5rem; border-bottom: 1px solid var(--g-sep); } .sx-table :is(th, td):first-child { text-align: left; }
+  .sx-scanning i { display: block; height: 4px; border-radius: 99px; background: linear-gradient(90deg, transparent 30%, var(--signal) 50%, transparent 70%) 0 0 / 300% 100%; animation: shimmer 1.2s linear infinite reverse; }
+  .sx-report { animation: sx-in .5s cubic-bezier(.22,1,.36,1) both; --i: 0; margin-bottom: .75rem; }
+  .setting > .btn, .setting .seg { flex: none; flex-wrap: nowrap; }
+  #view .sec > header + :is(.panel, .box, ul.rows), #view .sec > header + div > :is(.box:first-child, ul.rows:first-child) { margin-top: .75rem; }
+  #view .box + div > ul.rows, #view .box + ul.rows { margin-top: .75rem; }
+  @media (max-width: 40rem) { .setting:has(> .seg, > select, > .btn) { flex-wrap: wrap; } .setting:has(> .seg, > select, > .btn) .t { flex: 1 1 100%; } .setting > select { max-width: 100%; } }
 </style>
 </head>
 <body>
@@ -1198,6 +1260,8 @@ VIEWS.overview = async () => {
     alerts.replaceChildren();
     if (d.flags.barndoor) alerts.append(el("div", { class: "alert" }, el("div", {}, el("b", { text: "Barn Door Protocol is engaged. " }), "Every command is locked for everyone except the bot owner."),
       el("button", { class: "btn danger", type: "button", text: "Lift it", onclick: async (e) => { e.target.disabled = true; try { await post("/api/toggle", { key: "barndoor", value: false }); toast("Barn Door Protocol lifted."); reload(); } catch (er) { toast(er.message, true); e.target.disabled = false; } } })));
+    for (const g of d.flags.raid_locked || []) alerts.append(el("div", { class: "alert" }, el("div", {}, el("b", { text: g.name + " is locked down. " }), "Anti-Raid closed its channels."),
+      el("button", { class: "btn danger solid", type: "button", text: "Open Security", onclick: () => { px.guild = g.id; openTab("security"); } })));
     if (d.flags.status_hold) alerts.append(el("div", { class: "alert" }, el("div", {}, "The rotating statuses are paused because a status was set from this panel."),
       el("button", { class: "btn quiet", type: "button", text: "Resume", onclick: async () => { await post("/api/presence/resume"); toast("Status rotation resumed."); reload(); } })));
     if (!d.flags.dash_secret_set) alerts.append(el("div", { class: "alert" }, "DASH_SECRET is not set in the bot's .env, so you are signed out every time the bot restarts."));
@@ -3046,7 +3110,7 @@ VIEWS.recap = async () => {
 
 /* ── Health ── */
 VIEWS.health = async () => {
-  const d = await api("/api/x/health");
+  const [d, sys] = await Promise.all([api("/api/x/health"), api("/api/x/system").catch(() => null)]);
   const all = d.sections.flatMap((s) => s.checks), count = (st) => all.filter((c) => c.status === st).length;
   const word = { OK: "Fine", WARN: "Check", FAIL: "Broken" };
   const dot = (st) => el("span", { class: "hl-dot " + st, role: "img", "aria-label": word[st] });
@@ -3070,8 +3134,257 @@ VIEWS.health = async () => {
     el("div", { class: "hl-grid" }, section("Music tools", null, tools), section("Groq keys", null, keys, d.groq.length ? el("p", {}, test) : null)),
     el("div", { class: "hl-grid" }, d.sections.map((s) => ({ name: s.name, checks: s.checks.filter((c) => !["FFmpeg", "yt-dlp", "Groq keys"].includes(c.name)) })).filter((s) => s.checks.length)
       .map((s) => section(s.name, null, el("ul", { class: "rows" }, s.checks.map(line))))),
+    ...systemSections(sys),
     section("Recent errors", "Newest first. Keys and tokens are hidden.", errors)];
 };
+
+/* ════════════ Security, Levels, VoiceMaster, Fake permissions, Anomaly ════════════ */
+Object.assign(ICONS, { security: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2", levels: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 20h8",
+  voice: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3", permissions: "M4 5h16v14H4zM8.500 12l2.500 2.500 4.500-5", anomaly: "M3 17l5-6 4 3 4-8 5 9" });
+TABS.splice(1, 0, ["security", "Security"]);
+TABS.splice(TABS.findIndex((t) => t[0] === "moderation") + 1, 0, ["anomaly", "Anomaly"], ["permissions", "Fake permissions"], ["levels", "Levels"], ["voice", "VoiceMaster"]);
+
+const guildQuery = (path) => api(path + "?guild=" + px.guild).then((d) => { px.guild = d.guild_id; return d; });
+const guildHead = (title, sub, d) => head(title, sub, serverSelect(d.servers, d.guild_id, (v) => { px.guild = v; reload(); }));
+const panelBox = (...kids) => el("div", { class: "panel" }, kids);
+const channelSelect = (channels, value, none, label) => {
+  const list = [{ id: "", name: none }, ...channels];
+  if (value && !list.some((c) => c.id === value)) list.push({ id: value, name: "Deleted channel (" + value + ")" });
+  return options(list, value, { "aria-label": label, class: "server-pick" });
+};
+// a dropdown that saves on change and goes back if the save fails
+const autoSave = (node, save) => { let was = node.value; node.addEventListener("change", async () => { node.disabled = true; try { await save(node.value); was = node.value; toast("Saved"); } catch (e) { node.value = was; toast(e.message, true); } node.disabled = false; }); return node; };
+
+/* ── Security ── */
+VIEWS.security = async () => {
+  const d = await guildQuery("/api/x/security"), gid = d.guild_id, canList = me.level >= 2;
+  const set = (system, values) => post("/api/x/security", { guild_id: gid, system, values });
+
+  // Lockdown card: first on the page, and kept current
+  const lockIcon = el("span", { class: "sx-lock-ico", "aria-hidden": "true" }), lockTitle = el("b"), lockSub = el("span", { class: "muted" });
+  let now = d, lockDrawn = null;
+  const unlock = button("Unlock server", async () => {
+    if (!(await confirmBox("Unlock the server?", "Restores the " + now.locked_channels + " channels the lockdown changed. Channels that were already read-only stay that way.", "Unlock", true))) return;
+    const r = await post("/api/x/security/unlock", { guild_id: gid });
+    toast(r.restored + " channels restored" + (r.failed ? ", " + r.failed + " failed. Check the bot's permissions." : "."), !!r.failed);
+    await refresh(); setTimeout(unlockBtnBusy);     // after the button helper re-enables it
+  }, "danger solid");
+  const unlockBtnBusy = () => { unlock.disabled = !now.locked; };
+  const lockCard = el("div", { class: "box sx-lock" }, lockIcon, el("div", { class: "grow" }, lockTitle, lockSub), unlock);
+  const paintLock = (s) => {
+    now = s; unlockBtnBusy();
+    const sig = JSON.stringify([s.locked, s.locked_channels, s.locked_reason]); if (sig === lockDrawn) return; lockDrawn = sig;
+    lockCard.classList.toggle("locked", s.locked);
+    lockIcon.replaceChildren(svgIcon(s.locked ? ICONS.security : "M7 11V8a5 5 0 0 1 9.600-2M5 11h14v10H5zM12 15v2"));
+    lockTitle.textContent = s.locked ? "Server is locked down" : "No lockdown";
+    lockSub.textContent = s.locked ? s.locked_channels + " channels locked" + (s.locked_at ? " " + ago(s.locked_at) : "") + ". " + (s.locked_reason || "") : "Members can talk as normal.";
+  };
+  const refresh = async () => paintLock(await api("/api/x/security?guild=" + gid));
+  paintLock(d);
+  every(5000, () => refresh().catch(() => {}));
+  const force = el("details", { class: "adv sx-adv" }, el("summary", { text: "Channels still locked and nothing shown above?" }),
+    el("p", { class: "hint", text: "This allows @everyone to post in every channel that blocks it, including ones you made read-only yourself." }),
+    button("Clear every send block", async () => {
+      if (!(await confirmBox("Clear every send block?", "Read-only channels such as announcements and rules will be opened too.", "Clear all", true))) return;
+      const r = await post("/api/x/security/unlock", { guild_id: gid, everything: true }); toast(r.restored + " channels opened" + (r.failed ? ", " + r.failed + " failed." : "."), !!r.failed); await refresh();
+    }, "danger sm"));
+
+  const onOff = (system, label, desc) => setting(label, desc, toggle({ checked: d[system].enabled, label, onChange: async (w) => { await set(system, { enabled: w }); toast(label + (w ? " is on." : " is off.")); } }));
+  const choice = (system, key, title, desc, items) => {
+    const seg = el("div", { class: "seg", role: "group", "aria-label": title }); let cur = d[system][key];
+    const draw = () => segmented(seg, items, cur, async (v) => { const was = cur; cur = v; draw(); try { await set(system, { [key]: v }); toast("Saved"); } catch (e) { cur = was; draw(); toast(e.message, true); } });
+    draw(); return setting(title, desc, seg);
+  };
+  const numbers = (system, fields) => {
+    const inputs = fields.map(([key, label, min, max]) => [key, el("input", { type: "number", min, max, value: d[system][key], inputmode: "numeric", "aria-label": label }), label]);
+    return el("div", { class: "box" }, el("div", { class: "sx-nums" }, inputs.map(([, i, label]) => el("label", {}, el("span", { class: "lbl", text: label }), i))),
+      el("div", { class: "actions" }, button("Save limits", async () => { await set(system, Object.fromEntries(inputs.map(([k, i]) => [k, i.value]))); toast("Saved"); }, "primary")));
+  };
+
+  const list = el("div");
+  const drawList = (rows) => list.replaceChildren(list_(rows.map((u) => el("li", {}, userCells(u), button("Remove", async () => {
+    await post("/api/x/security/whitelist", { guild_id: gid, user_id: u.id, add: false }); await reloadList(); toast("Removed"); }, "sm danger"))), "Nobody is exempt. Bot owners are always left alone."));
+  const reloadList = async () => { drawList((await api("/api/x/security?guild=" + gid)).whitelist); if (!canList) list.querySelectorAll("button").forEach((b) => { b.disabled = true; }); };
+  drawList(d.whitelist); if (!canList) list.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+  const who = picker("sx-wl", "Add to the whitelist", { guild: () => gid });
+  const add = button("Add", async () => { const u = who.get(); if (!u) throw new Error("Choose a user first.");
+    await post("/api/x/security/whitelist", { guild_id: gid, user_id: u.id, add: true }); who.clear(); await reloadList(); toast("Added"); }, "primary");
+
+  return [guildHead("Security", "Protection against raids and mass deletions.", d), lockCard, force,
+    section("Anti-Raid", "Watches how fast people join.", panelBox(onOff("antiraid", "Anti-Raid", "Act when joins pass the threshold."),
+      choice("antiraid", "action", "Early response", "A full threshold always locks the server. Kick new also removes very new accounts once joins reach half of it.", [["lockdown", "Lockdown only"], ["kick_new", "Kick new"]])),
+      numbers("antiraid", [["join_threshold", "Joins to lock", 2, 500], ["join_window", "Within (seconds)", 1, 3600], ["min_age_days", "Minimum account age (days)", 0, 3650]])),
+    section("Anti-Nuke", "Stops members and bots who delete, ban or kick in bulk. Add trusted bots to the whitelist below.", panelBox(onOff("antinuke", "Anti-Nuke", "Punish whoever crosses a limit."),
+      choice("antinuke", "punishment", "Punishment", "What happens to them.", [["strip", "Remove roles"], ["ban", "Ban"]])),
+      numbers("antinuke", [["channel_delete_limit", "Channel deletes", 1, 100], ["role_delete_limit", "Role deletes", 1, 100], ["ban_limit", "Bans", 1, 100], ["kick_limit", "Kicks", 1, 100], ["window_seconds", "Within (seconds)", 5, 3600]])),
+    section("Anti-Nuke whitelist", canList ? "People and trusted bots Anti-Nuke never punishes." : "Changing this needs super owner access.",
+      canList ? el("div", { class: "box sx-pick" }, who.root, el("div", { class: "actions" }, add)) : null, list)];
+};
+
+/* ── Levels ── */
+VIEWS.levels = async () => {
+  const d = await guildQuery("/api/x/levels"), gid = d.guild_id;
+  const set = (key, value) => post("/api/x/levels", { guild_id: gid, key, value });
+  const sw = (key, label, desc, checked) => setting(label, desc, toggle({ checked, label, onChange: async (w) => { await set(key, w); toast("Saved"); } }));
+  const chan = autoSave(channelSelect(d.channels, d.announce_channel_id, "Where they levelled up", "Level-up channel"), (v) => set("announce_channel_id", v));
+  const rows = d.top.map((u, i) => el("li", { class: "sx-rank", style: "--i:" + i }, el("span", { class: "sx-pos" + (i < 3 ? " top" : ""), text: String(i + 1) }), avatar(u.avatar),
+    el("div", { class: "grow" }, el("div", { class: "name", text: u.name }), el("div", { class: "sx-bar", role: "img", "aria-label": u.xp + " of " + u.needed + " XP" }, el("i", { style: "--w:" + Math.min(1, u.xp / u.needed).toFixed(3) }))),
+    el("div", { class: "sx-lvl" }, el("b", { text: "Level " + u.level }), el("span", { class: "sub", text: u.xp + " / " + u.needed + " XP" }))));
+  return [guildHead("Levels", "Members earn XP by chatting, at most once a minute.", d),
+    section("Switches", null, panelBox(sw("enabled", "XP in this server", "Track XP and announce level-ups here.", d.enabled),
+      sw("global_enabled", "XP everywhere", "The master switch. Off stops XP in every server.", d.global_enabled),
+      setting("Level-up channel", "Where the announcement is posted.", chan))),
+    section("Leaderboard", d.total > 50 ? "Top 50 of " + d.total + " members." : null, list_(rows, "No XP earned yet."))];
+};
+
+/* ── VoiceMaster ── */
+VIEWS.voice = async () => {
+  const d = await guildQuery("/api/x/voice"), gid = d.guild_id;
+  const hubBox = el("div"), temps = el("div"); let shown = "";
+  const act = (data) => post("/api/x/voice", { guild_id: gid, ...data });
+  const paint = (d) => {
+    const sig = JSON.stringify([d.hub, d.temp]); if (sig === shown) return;
+    const hubChanged = !shown || JSON.stringify(d.hub) !== JSON.stringify(JSON.parse(shown)[0]); shown = sig;
+    if (hubChanged) {
+      if (d.hub) hubBox.replaceChildren(el("div", { class: "box sx-hub" }, el("div", { class: "grow" }, el("b", { text: d.hub.name }), el("div", { class: "sub", text: d.hub.category ? "In " + d.hub.category : "No category" })),
+        button("Remove hub", async () => { if (!(await confirmBox("Remove the hub channel?", "The channel is deleted. Temporary channels already open stay until they empty.", "Remove", true))) return; await act({ action: "remove" }); toast("Hub removed"); reload(); }, "danger")));
+      else { const cat = options([{ id: "", name: "No category" }, ...d.categories], "", { "aria-label": "Category", class: "server-pick" });
+        hubBox.replaceChildren(el("div", { class: "box sx-hub" }, el("div", { class: "grow" }, el("b", { text: "No hub channel" }), el("div", { class: "sub", text: "Creates a voice channel named Join to Create." })), cat,
+          button("Set up hub", async () => { await act({ action: "setup", category_id: cat.value }); toast("Hub created"); reload(); }, "primary"))); }
+    }
+    temps.replaceChildren(list_(d.temp.map((t, i) => el("li", { class: "sx-rank", style: "--i:" + i }, el("span", { class: "sx-wave" + (t.members.length ? " on" : ""), "aria-hidden": "true" }, el("i"), el("i"), el("i")),
+      el("div", { class: "grow" }, el("div", { class: "name", text: t.name }), el("div", { class: "sub", text: "Owner: " + t.owner + (t.members.length ? " · " + t.members.join(", ") : " · empty") })),
+      el("span", { class: "tag", text: t.members.length + (t.limit ? " / " + t.limit : "") + " in voice" }))), "No temporary channels are open."));
+  };
+  paint(d);
+  every(5000, async () => { try { paint(await api("/api/x/voice?guild=" + gid)); } catch {} });
+  return [guildHead("VoiceMaster", "Join the hub and you get a voice channel of your own.", d), section("Hub channel", null, hubBox), section("Active temporary channels", "Updates every 5 seconds.", temps)];
+};
+
+/* ── Fake permissions ── */
+VIEWS.permissions = async () => {
+  const d = await guildQuery("/api/x/permissions"), gid = d.guild_id, canEdit = me.level >= 2;
+  const real = d.roles.filter((r) => !r.deleted);
+  const sel = options(real.map((r) => ({ id: r.id, name: r.name + (r.perms.length ? "  (" + r.perms.length + ")" : "") })), real[0] && real[0].id, { "aria-label": "Role" });
+  const boxes = d.perms.map((p) => [p.id, el("input", { type: "checkbox", disabled: !canEdit }), p.name]);
+  const load = () => { const r = real.find((x) => x.id === sel.value); for (const [id, box] of boxes) box.checked = !!r && r.perms.includes(id); };
+  sel.addEventListener("change", load); load();
+  const write = async (role_id, perms) => { await post("/api/x/permissions", { guild_id: gid, role_id, perms }); toast("Saved"); reload(); };
+  const save = button("Save", () => write(sel.value, boxes.filter(([, b]) => b.checked).map(([id]) => id)), "primary"); save.disabled = !canEdit;
+  if (px.role && real.some((r) => r.id === px.role)) { sel.value = px.role; load(); }
+  sel.addEventListener("change", () => { px.role = sel.value; });
+  const names = Object.fromEntries(d.perms.map((p) => [p.id, p.name]));
+  const set = d.roles.filter((r) => r.perms.length).map((r, i) => { const clear = button("Clear", () => write(r.id, []), "sm danger"); clear.disabled = !canEdit;
+    return el("li", { class: "sx-rank", style: "--i:" + i }, el("span", { class: "sx-swatch", style: r.color ? "background:" + r.color : null }),
+      el("div", { class: "grow" }, el("div", { class: "name", text: r.name }), el("div", { class: "sub", text: r.perms.map((p) => names[p] || p).join(", ") })), clear); });
+  return [guildHead("Fake permissions", "Let a role use moderation commands without the real Discord permission.", d),
+    el("div", { class: "alert" }, el("div", {}, el("b", { text: "Check before switching on. " }), "Once on, anyone with a ticked role can use those commands. They cannot act on people at or above their rank, and get 5 actions a minute.")),
+    panelBox(setting("Fake permissions in this server", "Off by default. Saved grants do nothing while off.",
+      toggle({ checked: d.enabled, disabled: !canEdit, label: "Fake permissions", onChange: async (w) => { await post("/api/x/permissions", { guild_id: gid, enabled: w }); toast("Saved"); } }))),
+    real.length ? section("Choose a role", canEdit ? null : "Changing these needs super owner access.", el("div", { class: "box" }, sel,
+      el("div", { class: "sx-checks" }, boxes.map(([, box, name]) => el("label", { class: "sx-check" }, box, el("span", { text: name })))), el("div", { class: "actions" }, save))) : empty("This server has no roles yet."),
+    section("Roles with fake permissions", null, list_(set, "None yet."))];
+};
+
+/* ── Anomaly detection ── */
+const SVGNS = "http://www.w3.org/2000/svg";
+const svgEl = (tag, attrs) => { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+const hourName = (h) => new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: "numeric" });
+// rows: [{t, now, usual}], both series on one scale
+function compareChart(rows, what, animate) {
+  if (rows.length < 2) return el("p", { class: "hint", text: "Collecting data. A point is added every minute while detection is on." });
+  const t0 = rows[0].t, t1 = rows[rows.length - 1].t, spanT = t1 - t0 || 1, top = Math.max(1, ...rows.map((r) => r.now), ...rows.map((r) => r.usual || 0));
+  const fx = (r) => (r.t - t0) / spanT, fy = (v) => 38 - (v / top) * 36;
+  const path = (key) => { let d = "", last = null; for (const r of rows) { if (r[key] == null) { last = null; continue; } d += (last != null && r.t - last < 150 ? "L" : "M") + (fx(r) * 200).toFixed(1) + " " + fy(r[key]).toFixed(1); last = r.t; } return d; };
+  const svg = svgEl("svg", { viewBox: "0 0 200 40", preserveAspectRatio: "none", "aria-hidden": "true" });
+  for (const [key, cls] of [["usual", "sx-usual"], ["now", "sx-now"]]) svg.append(svgEl("path", { d: path(key), class: cls, "vector-effect": "non-scaling-stroke" }));
+  const guide = el("i", { class: "guide" }), tip = el("div", { class: "tip" });
+  const wrap = el("div", { class: "sx-plot" + (animate ? " draw" : ""), tabindex: "0", role: "img", "aria-label": what + ", current against normal. Use the arrow keys to read values." }, svg, guide, tip);
+  let idx = rows.length - 1;
+  const show = (i) => { idx = Math.max(0, Math.min(rows.length - 1, i)); const r = rows[idx], w = wrap.clientWidth, x = fx(r) * w;
+    guide.style.left = x + "px";
+    tip.replaceChildren(el("b", { text: r.now + " now" }), el("b", { text: r.usual == null ? "no normal yet" : r.usual.toFixed(1) + " usual" }), el("span", { text: clock(r.t).slice(0, 5) }));
+    wrap.classList.add("show"); sparkActive = true; const tw = tip.offsetWidth; tip.style.left = Math.max(tw / 2, Math.min(w - tw / 2, x)) + "px"; };
+  const hide = () => { wrap.classList.remove("show"); sparkActive = false; };
+  const near = (cx) => { const b = wrap.getBoundingClientRect(), t = t0 + (cx - b.left) / (b.width || 1) * spanT; return rows.reduce((best, r, i) => Math.abs(r.t - t) < Math.abs(rows[best].t - t) ? i : best, 0); };
+  wrap.addEventListener("pointermove", (e) => show(near(e.clientX))); wrap.addEventListener("pointerdown", (e) => show(near(e.clientX)));
+  wrap.addEventListener("pointerleave", hide); wrap.addEventListener("blur", hide);
+  wrap.addEventListener("keydown", (e) => { const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (s) { e.preventDefault(); show(idx + s); } });
+  return el("div", {}, wrap, el("div", { class: "axis" }, el("span", { text: span(spanT) + " ago" }), el("span", { class: "mid", text: "0 to " + Math.ceil(top) + " per minute" }), el("span", { text: "latest" })));
+}
+function hourBars(baselines, hour, animate) {
+  const vals = Array.from({ length: 24 }, (_, h) => (baselines[h] && baselines[h].msg_ewma != null ? baselines[h].msg_ewma : null));
+  const top = Math.max(1, ...vals.map((v) => v || 0));
+  const read = el("p", { class: "hint", "aria-live": "polite" });
+  const say = (h) => { read.textContent = hourName(h) + ": " + (vals[h] == null ? "not learned yet" : vals[h].toFixed(1) + " messages per minute is normal") + (h === hour ? " (this hour)" : ""); };
+  say(hour);
+  return el("div", {}, el("div", { class: "sx-hours" + (animate ? " draw" : "") }, vals.map((v, h) => el("button", { type: "button", class: "sx-hour" + (h === hour ? " cur" : ""), style: "--h:" + ((v || 0) / top).toFixed(3) + ";--i:" + h,
+    "aria-label": hourName(h) + ", " + (v == null ? "not learned" : v.toFixed(1) + " per minute"), onpointerenter: () => say(h), onfocus: () => say(h), onclick: () => say(h) }, el("i")))),
+    el("div", { class: "axis" }, [0, 6, 12, 18, 23].map((h) => el("span", { text: hourName(h) }))), read);
+}
+VIEWS.anomaly = async () => {
+  const d = await guildQuery("/api/x/anomaly"), gid = d.guild_id;
+  const act = (data) => post("/api/x/anomaly", { guild_id: gid, ...data });
+  const sw = toggle({ checked: d.enabled, label: "Anomaly detection", onChange: async (w) => { await act({ key: "enabled", value: w }); toast(w ? "Detection is on. Learning starts now." : "Detection is off."); } });
+  const chan = autoSave(channelSelect(d.channels, d.alert_channel_id, "Log channel, then system channel", "Alert channel"), (v) => act({ key: "alert_channel_id", value: v }));
+  const test = button("Send test alert", async () => { const r = await act({ action: "test" }); toast("Test alert sent to #" + r.channel); }, "sm");
+  const charts = el("div", { class: "sx-charts" }), hours = el("div", { class: "box" }), table = el("div", { class: "sx-table" }); let shown = "";
+  const paint = (d, first) => {
+    const sig = JSON.stringify([d.recent, d.baselines, d.hour]); if (sig === shown || (sparkActive && !first)) return; shown = sig;
+    const rows = (i, j) => d.recent.map((r) => ({ t: r[0], now: r[i], usual: r[j] }));
+    charts.replaceChildren(...[["Messages per minute", rows(1, 3)], ["Joins per minute", rows(2, 4)]].map(([title, data]) => {
+      const last = data[data.length - 1], high = last && last.usual != null && last.now > last.usual * d.deviation && last.usual >= (title[0] === "M" ? 3 : 1);
+      return el("div", { class: "spark" }, el("div", { class: "sx-charthead" }, el("b", { text: title }), high ? el("span", { class: "tag red", text: "Well above normal" }) : null),
+        el("div", { class: "sx-legend" }, el("span", {}, el("i", { class: "now" }), "Current"), el("span", {}, el("i", { class: "usual" }), "Normal for that hour")), compareChart(data, title, first)); }));
+    hours.replaceChildren(hourBars(d.baselines, d.hour, first));
+    table.replaceChildren(d.recent.length ? el("table", {}, el("thead", {}, el("tr", {}, ["Time", "Messages", "Usual", "Joins", "Usual"].map((h) => el("th", { text: h })))),
+      el("tbody", {}, [...d.recent].reverse().map((r) => el("tr", {}, [clock(r[0]).slice(0, 5), r[1], r[3] == null ? "-" : r[3].toFixed(1), r[2], r[4] == null ? "-" : r[4].toFixed(1)].map((c) => el("td", { text: String(c) })))))) : el("p", { class: "hint", text: "No data yet." }));
+  };
+  sparkActive = false; paint(d, true);
+  every(15000, async () => { try { paint(await api("/api/x/anomaly?guild=" + gid)); } catch {} });
+  return [guildHead("Anomaly detection", "Learns what is normal for each hour and warns when activity jumps.", d),
+    section("Settings", null, panelBox(setting("Anomaly detection", "Alerts only. It locks the server only for a large join spike while Anti-Raid is also on.", sw),
+      setting("Alert channel", "Where warnings are posted.", chan), setting("Test", "Sends a made-up alert. Real data is not touched.", test))),
+    section("Current against normal", "The last hour of readings.", charts),
+    section("Normal messages by hour", "What has been learned so far, in the bot computer's time.", hours),
+    el("details", { class: "adv sx-adv" }, el("summary", { text: "Show the readings as a table" }), table)];
+};
+
+/* ── Health page: self-healing and self-scan ── */
+function systemSections(sys) {
+  if (!sys) return [section("Self-healing and self-scan", null, empty("jarvis_extensions.py did not load, so these are unavailable."))];
+  const loops = sys.loops.map((l) => { const state = l.disabled ? "FAIL" : !l.running ? "WARN" : l.crashes_in_window ? "WARN" : "OK";
+    const text = l.disabled ? "Disabled after repeated crashes" : !l.running ? "Stopped. Restart the bot from Tools to start it" : "Running";
+    return el("li", { class: "hl-row" }, el("span", { class: "hl-dot " + state, role: "img", "aria-label": text }), el("div", { class: "grow" }, el("div", { class: "name", text: l.name }),
+      el("div", { class: "sub", text: text + " · " + l.crashes_in_window + " recent crashes · " + l.restart_count + " restarts in total" })),
+      l.disabled ? button("Re-enable", async () => { await post("/api/x/system/reenable", { name: l.name }); toast("Re-enabled. It starts the next time the bot restarts."); reload(); }, "sm") : null); });
+  const SEV = { ok: ["OK", "OK"], info: ["OK", "Info"], warn: ["WARN", "Watch"], alert: ["FAIL", "Alert"] };
+  const out = el("div"), hist = el("div");
+  const drawHistory = (h) => {
+    const total = (s) => s.syntax_error_count + s.duplicate_count + s.bare_except_count + s.broad_except_count + s.todo_count + s.long_function_count;
+    const top = Math.max(1, ...h.map(total));
+    hist.replaceChildren(list_([...h].reverse().map((s, i) => el("li", { class: "sx-rank", style: "--i:" + i }, el("div", { class: "grow" }, el("div", { class: "name", text: stamp(s.t) }),
+      el("div", { class: "sx-bar", role: "img", "aria-label": total(s) + " findings" }, el("i", { style: "--w:" + (total(s) / top).toFixed(3) })),
+      el("div", { class: "sub", text: s.syntax_error_count + " syntax · " + s.duplicate_count + " duplicate · " + s.bare_except_count + " bare except · " + s.broad_except_count + " broad except · " + s.todo_count + " TODO · " + s.long_function_count + " long functions" })),
+      el("b", { class: "sx-total", text: String(total(s)) }))), "No scans yet."));
+  };
+  drawHistory(sys.history);
+  const detail = (title, lines) => lines.length ? el("details", { class: "adv sx-adv" }, el("summary", { text: title + " (" + lines.length + (lines.length === 20 ? " shown" : "") + ")" }), el("pre", { class: "hl-err", text: lines.join("\n") })) : null;
+  const run = button("Run self-scan", async () => {
+    out.replaceChildren(el("div", { class: "box sx-scanning" }, el("span", { class: "muted", text: "Scanning the source files..." }), el("i")));
+    try {
+      const r = await post("/api/x/system/scan");
+      out.replaceChildren(el("div", { class: "box sx-report" }, el("b", { text: "Scan " + r.number + ": " + r.files + " files, " + r.lines.toLocaleString() + " lines, " + r.commands + " commands" }),
+        el("ul", { class: "rows" }, r.metrics.map((m, i) => el("li", { class: "hl-row sx-rank", style: "--i:" + i }, el("span", { class: "hl-dot " + SEV[m.severity][0], role: "img", "aria-label": SEV[m.severity][1] }),
+          el("div", { class: "grow" }, el("div", { class: "name", text: m.label }), el("div", { class: "sub", text: SEV[m.severity][1] + " · " + m.trend })), el("b", { text: String(m.value) })))),
+        detail("Syntax errors", r.syntax), detail("Duplicate commands", r.duplicates), detail("TODO and FIXME notes", r.todos), detail("Long functions", r.long)));
+      drawHistory(r.history);
+    } catch (e) { out.replaceChildren(); throw e; }
+  }, "primary");
+  return [section("Self-healing", "Background loops restart after a crash and switch off if they keep crashing.", loops.length ? el("ul", { class: "rows" }, loops) : empty("No supervised loops have started yet.")),
+    section("Self-scan", "Checks the bot's source files. Severity follows the trend across past scans.", el("p", {}, run), out),
+    section("Scan history", "The last 12 scans. The number is the total of everything found.", hist)];
+}
 
 init();
 
