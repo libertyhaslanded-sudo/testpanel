@@ -325,11 +325,11 @@
   .head { border-bottom-color: var(--g-sep); }
 
   /* Glass checkboxes */
-  input.check { appearance: none; -webkit-appearance: none; width: 1.25rem; height: 1.25rem; flex: none; margin: 0; padding: 0; cursor: pointer; border-radius: 7px; display: grid; place-content: center;
+  input[type=checkbox]:not(.sw input):not([role=switch]) { appearance: none; -webkit-appearance: none; width: 1.25rem; height: 1.25rem; flex: none; margin: 0; padding: 0; cursor: pointer; border-radius: 7px; display: grid; place-content: center;
     background: linear-gradient(135deg, var(--g-fill-hi), var(--g-fill) 45%, var(--g-fill-lo)); border: 1px solid var(--g-line); box-shadow: inset 1px 1px 0 var(--g-edge), inset -1px -1px 0 var(--g-edge-lo); }
-  input.check:checked, input.check:indeterminate { background: var(--signal); }
-  input.check:checked::after { content: ""; width: .3rem; height: .6rem; border: solid var(--on-signal); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
-  input.check:indeterminate::after { content: ""; width: .6rem; height: 2px; background: var(--on-signal); }
+  input[type=checkbox]:not(.sw input):not([role=switch]):checked, input[type=checkbox]:not(.sw input):not([role=switch]):indeterminate { background: var(--signal); }
+  input[type=checkbox]:not(.sw input):not([role=switch]):checked::after { content: ""; width: .3rem; height: .6rem; border: solid var(--on-signal); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  input[type=checkbox]:not(.sw input):not([role=switch]):indeterminate::after { content: ""; width: .6rem; height: 2px; background: var(--on-signal); }
 
   /* Floating glass sidebar */
   #shell { grid-template-columns: 17rem minmax(0, 1fr); }
@@ -787,6 +787,42 @@
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     -webkit-mask-image: linear-gradient(transparent, #000 75%); mask-image: linear-gradient(transparent, #000 75%); }
   #edge-fade.on { opacity: 1; }
+  /* Offline notice as a glass notification card */
+  .offline { border-radius: 22px; padding: .75rem .9rem; -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
+  .offline span { display: grid; line-height: 1.25; text-align: left; } .offline small { opacity: .7; }
+  .offline button[hidden] { display: none; }
+  /* One glass look for the remaining browser controls */
+  input[type=color] { -webkit-appearance: none; appearance: none; width: 3rem; height: 2.3rem; padding: .25rem; cursor: pointer; border-radius: 14px; background: var(--field-bg); border: 1px solid var(--g-line); box-shadow: inset 1px 1px 0 var(--g-edge); }
+  input[type=color]::-webkit-color-swatch-wrapper { padding: 0; } input[type=color]::-webkit-color-swatch { border: 0; border-radius: 10px; } input[type=color]::-moz-color-swatch { border: 0; border-radius: 10px; }
+  input[type=file]::file-selector-button { font: inherit; font-weight: 600; color: var(--ink); margin-right: .7rem; padding: .35rem .85rem; cursor: pointer; border-radius: 999px; border: 1px solid var(--g-line); background: linear-gradient(135deg, var(--g-fill-hi), var(--g-fill-lo)); box-shadow: inset 1px 1px 0 var(--g-edge); }
+  select option { background: var(--bg); color: var(--ink); }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; }
+  summary { cursor: pointer; transition: opacity .2s ease; } summary:hover { opacity: .75; }
+
+  /* Smooth motion */
+  @media (prefers-reduced-motion: no-preference) {
+    :root { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; opacity: 0; overflow: clip; transition: height .42s cubic-bezier(.22,1,.36,1), opacity .3s ease, content-visibility .42s allow-discrete; }
+    details[open]::details-content { height: auto; opacity: 1; }
+    dialog:not(.ly-dlg) { transition: opacity .24s ease, scale .24s ease, display .24s allow-discrete, overlay .24s allow-discrete; }
+    dialog:not(.ly-dlg):not([open]) { opacity: 0; scale: .95; }
+    input[type=checkbox]:not(.sw input):not([role=switch]) { transition: background .2s ease, scale .3s cubic-bezier(.3,1.6,.5,1); }
+    input[type=checkbox]:not(.sw input):not([role=switch]):active { scale: .86; }
+    #view .list > li { transition: background-color .2s ease; }
+    .offline { transition: transform .6s cubic-bezier(.22,1.3,.36,1), visibility 0s .6s; }
+    .offline.show { transition: transform .6s cubic-bezier(.22,1.3,.36,1); }
+  }
+  /* Fields and dropdowns get the same glass rim as cards and buttons */
+  #view :is(select, textarea, input:not([type]), input[type=text], input[type=search], input[type=number], input[type=datetime-local]) {
+    border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 16px; box-shadow: inset 1px 1px 0 var(--g-edge-lo), inset -1px -1px 0 var(--g-edge-lo); transition: border-color .2s ease, box-shadow .2s ease; }
+  #view :is(select, textarea, input):focus-visible { border-color: color-mix(in srgb, var(--ink) 55%, transparent); }
+  /* Breathing room so headings, fields and buttons never touch the card under them */
+  #view .sec > * + :is(.empty, .list, .box) { margin-top: .75rem; }
+  #view > .btn + :not(.btn, span, input), #view .field + .btn, #view div > .btn + :is(div, ul) { margin-top: .75rem; }
+  #view :where(h2, .actions, form, select, input, .field, .seg, .btn) + :where(.list, .box) { margin-top: .75rem; }
+  #view :where(div, form, p) + :where(.list, .box, div:has(> .list:first-child)) { margin-top: .75rem; }
+  #view :where(h2) + :where(div) { margin-top: .75rem; }
+  #view :where(.field) + :where(.btn) { margin-top: .75rem; }
 </style>
 </head>
 <body>
@@ -1582,9 +1618,12 @@ VIEWS.tools = async () => {
   const power = (label, path, title, body, after) => { const b = el("button", { class: "btn danger", type: "button", text: label, disabled: !lvl2 });
     b.addEventListener("click", busy(b, async () => { if (!(await confirmBox(title, body, label, true))) return; await post(path, { confirm: true }); after(); })); return b; };
   const waitBack = async () => { toast("Restarting. This panel reconnects on its own."); for (let i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 3000)); try { await api("/api/overview"); toast("The bot is back."); go("overview"); return; } catch {} } toast("The bot did not come back within two minutes.", true); };
-  nodes.push(section("Power", lvl2 ? "Restarting starts the bot again on your PC. Shutting down stops it, and it has to be started by hand." : "Needs super owner access.",
+  nodes.push(section("Power", lvl2 ? "Restarting starts the bot again on your PC. Shutting down stops it. With launcher.py running you can start it again from here." : "Needs super owner access.",
     el("div", { class: "actions" }, power("Restart bot", "/api/restart", "Restart the bot?", "It goes offline for a few seconds and comes back on its own.", waitBack),
-      power("Shut down", "/api/shutdown", "Shut the bot down?", "This panel stops working until you start the bot again on your PC.", () => toast("Shutting down."))))); 
+      power("Shut down", "/api/shutdown", "Shut the bot down?", "You can start it again here if launcher.py is running.", () => { toast("Shutting down."); setTimeout(() => setOffline(true), 2500); }),
+      el("button", { class: "btn", type: "button", text: "Start bot", disabled: !lvl2, onclick: async () => {
+        try { const st = await launcher("status"); if (st.ready) return toast("The bot is already on."); await launcher("start", "POST"); toast("Starting the bot."); }
+        catch (e) { toast(e.message, true); } } })))); 
   return nodes;
 };
 
@@ -1613,12 +1652,34 @@ const ERRORS = { denied: "Discord sign-in was cancelled.", not_authorized: "That
 
 /* ── Offline banner: appears when the bot cannot be reached, retries by itself ── */
 let offline = false, offTimer = 0;
-const offBar = el("div", { class: "offline", role: "status" }, el("i", { "aria-hidden": "true" }), el("span", { text: "Can't reach the bot. Reconnecting…" }),
+const launcher = async (action, method = "GET") => {
+  const r = await fetch(API_BASE + "/launcher/" + action, { method, headers: { "Authorization": "Bearer " + token, "ngrok-skip-browser-warning": "1" } });
+  const body = await r.json().catch(() => null);
+  if (!r.ok || !body) throw new Error((body && body.error) || "The launcher is not running.");
+  return body;
+};
+let offAction = "start";
+const offTitle = el("b", { text: "Bot is offline" }), offText = el("small", { text: "Reconnecting…" });
+const offGo = el("button", { type: "button", hidden: true, onclick: async () => {
+  offGo.disabled = true;
+  try { await launcher(offAction, "POST"); offTitle.textContent = "Starting the bot"; offText.textContent = "This can take a minute."; offGo.hidden = true; probe(); }
+  catch (e) { toast(e.message, true); }
+  offGo.disabled = false;
+} });
+const offBar = el("div", { class: "offline", role: "status" }, el("i", { "aria-hidden": "true" }), el("span", {}, offTitle, offText), offGo,
   el("button", { type: "button", text: "Retry", onclick: () => probe() }));
+async function paintOff() {
+  let st = null;
+  try { if (token) st = await launcher("status"); } catch {}
+  offAction = st && st.stuck ? "restart" : "start";
+  offGo.hidden = !st || (st.running && !st.stuck); offGo.textContent = offAction === "restart" ? "Restart" : "Start bot";
+  offTitle.textContent = !st ? "Can't reach the bot" : st.stuck ? "Bot is not responding" : st.running ? "Starting the bot" : "Bot is offline";
+  offText.textContent = st && !st.running ? "Start it from here." : "Reconnecting…";
+}
 function setOffline(off) {
   if (off === offline) return;
   offline = off; offBar.classList.toggle("show", off); clearTimeout(offTimer);
-  if (off) { if (!offBar.isConnected) document.body.append(offBar); offTimer = setTimeout(probe, 4000); return; }
+  if (off) { if (!offBar.isConnected) document.body.append(offBar); paintOff(); offTimer = setTimeout(probe, 4000); return; }
   toast("Back online");
   if (token && !$("#login").hidden) location.reload(); else if (token && current) reload();
 }
@@ -1629,7 +1690,7 @@ async function probe() {
     const r = await fetch(API_BASE + "/api/overview", { headers: { "Authorization": "Bearer " + token, "ngrok-skip-browser-warning": "1" } });
     if (r.status >= 502 && r.status <= 504) throw new Error();
     setOffline(false);
-  } catch { offTimer = setTimeout(probe, 4000); }
+  } catch { await paintOff(); clearTimeout(offTimer); offTimer = setTimeout(probe, 4000); }
 }
 window.addEventListener("offline", () => { if (token) setOffline(true); });
 window.addEventListener("online", () => probe());
