@@ -3210,10 +3210,17 @@ VIEWS.security = async () => {
   const add = button("Add", async () => { const u = who.get(); if (!u) throw new Error("Choose a user first.");
     await post("/api/x/security/whitelist", { guild_id: gid, user_id: u.id, add: true }); who.clear(); await reloadList(); toast("Added"); }, "primary");
 
+  const raidSwitch = (key, label, desc) => setting(label, desc, toggle({ checked: d.antiraid[key], label, onChange: async (w) => { await set("antiraid", { [key]: w }); toast("Saved"); } }));
+  const quarantine = await quarantineSection(gid, () => now.antiraid.enabled);
+
   return [guildHead("Security", "Protection against raids and mass deletions.", d), lockCard, force,
     section("Anti-Raid", "Watches how fast people join.", panelBox(onOff("antiraid", "Anti-Raid", "Act when joins pass the threshold."),
-      choice("antiraid", "action", "Early response", "A full threshold always locks the server. Kick new also removes very new accounts once joins reach half of it.", [["lockdown", "Lockdown only"], ["kick_new", "Kick new"]])),
-      numbers("antiraid", [["join_threshold", "Joins to lock", 2, 500], ["join_window", "Within (seconds)", 1, 3600], ["min_age_days", "Minimum account age (days)", 0, 3650]])),
+      choice("antiraid", "action", "Raid response", "Lockdown closes channels. Kick new removes suspicious accounts. Quarantine holds everyone in the wave.", [["lockdown", "Lockdown"], ["kick_new", "Kick new"], ["quarantine", "Quarantine"]]),
+      raidSwitch("pause_invites", "Pause invites", "Stop new invite joins while a raid is active."),
+      raidSwitch("flag_profiles", "Flag profiles", "Treat no avatar or near-identical names as suspicious."),
+      raidSwitch("ping_staff", "Ping staff", "Mention the staff role on the raid alert. The buttons are sent either way.")),
+      numbers("antiraid", [["join_threshold", "Joins that start a raid", 2, 500], ["join_window", "Within (seconds)", 1, 3600], ["min_age_days", "Minimum account age (days)", 0, 3650], ["auto_unlock_minutes", "Auto unlock after quiet minutes (0 is off)", 0, 1440]])),
+    quarantine,
     section("Anti-Nuke", "Stops whoever deletes, bans or kicks in bulk. Bots are only checked when Watch bots is on.", panelBox(onOff("antinuke", "Anti-Nuke", "Punish whoever crosses a limit."),
       setting("Watch bots", "Also punish other bots. Trust your own bots first.", toggle({ checked: d.antinuke.watch_bots, label: "Watch bots", onChange: async (w) => { await set("antinuke", { watch_bots: w }); toast("Watch bots" + (w ? " is on." : " is off.")); } })),
       choice("antinuke", "punishment", "Punishment", "What happens to them.", [["strip", "Remove roles"], ["ban", "Ban"]])),
@@ -3221,6 +3228,89 @@ VIEWS.security = async () => {
     section("Anti-Nuke whitelist", canList ? "People and trusted bots Anti-Nuke never punishes." : "Changing this needs super owner access.",
       canList ? el("div", { class: "box sx-pick" }, who.root, el("div", { class: "actions" }, add)) : null, list)];
 };
+
+/* ── Quarantine (part of the Security page) ── */
+async function quarantineSection(gid, raidOn) {
+  const url = "/api/x/quarantine?guild=" + gid, canManage = me.level >= 2;
+  let q;
+  try { q = await api(url); }
+  catch (e) { return section("Quarantine", null, empty("Could not load quarantine. Update and restart the bot. " + e.message)); }
+
+  const picked = new Set();
+  const list = el("div"), count = el("span", { class: "muted small" }), note = el("p", { class: "hint" });
+  const all = el("input", { type: "checkbox", "aria-label": "Select all quarantined members" });
+  let shown = null, boxes = [], working = false;
+
+  const act = (op, label, tone) => {
+    const b = el("button", { type: "button", class: "btn sm " + tone, text: label });
+    b.addEventListener("click", async () => {
+      const ids = [...picked]; if (!ids.length) return;
+      const many = ids.length + (ids.length === 1 ? " member" : " members");
+      if (!(await confirmBox(label + " " + many + "?", op === "release" ? "Their roles are given back." : "This runs on your server now.", label, op !== "release"))) return;
+      working = true; sync();
+      try {
+        const r = await post("/api/x/quarantine/" + (op === "release" ? "release" : "remove"), { guild_id: gid, op, user_ids: ids });
+        toast(label + ": " + r.done + " done" + (r.failed ? ", " + r.failed + " failed" : ""), !!r.failed);
+        picked.clear(); await refresh(true);
+      } catch (e) { toast(e.message, true); }
+      working = false; sync();
+    });
+    return b;
+  };
+  const release = act("release", "Release", ""), kick = act("kick", "Kick", "danger"), ban = act("ban", "Ban", "danger");
+
+  function sync() {
+    const n = picked.size, total = boxes.length, off = !raidOn();
+    all.checked = !!n && n === total; all.indeterminate = !!n && n < total; all.disabled = !total;
+    count.textContent = n ? n + " of " + total + " selected" : total + " held";
+    release.disabled = working || !n;
+    kick.disabled = ban.disabled = working || !n || !canManage || off;
+    note.textContent = off ? "Anti-Raid is off, so only Release works." : canManage ? "" : "Kick, Ban and the settings need super owner access.";
+  }
+  const day = (t) => new Date(t * 1000).toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
+  function paint() {
+    const sig = JSON.stringify(q.held); if (sig === shown) return sync(); shown = sig;
+    const ids = new Set(q.held.map((h) => h.id));
+    for (const id of picked) if (!ids.has(id)) picked.delete(id);
+    boxes = [];
+    const rows = q.held.map((h) => {
+      const box = el("input", { type: "checkbox", "aria-label": "Select " + (h.name || h.id) });
+      box.checked = picked.has(h.id);
+      box.addEventListener("change", () => { box.checked ? picked.add(h.id) : picked.delete(h.id); sync(); });
+      boxes.push([h.id, box]);
+      return el("li", {}, box, el("div", { class: "grow" },
+        el("div", { class: "name", text: h.name || h.id }),
+        el("div", { class: "sub", text: h.id + (h.in_server ? "" : " · left the server") }),
+        el("div", { class: "sub", text: [h.account_created && "Account created " + day(h.account_created) + " (" + ago(h.account_created) + ")",
+          h.joined && "joined " + stamp(h.joined), h.held_since && "held " + ago(h.held_since)].filter(Boolean).join(" · ") }),
+        el("div", { class: "sub", text: h.reason || "" })),
+        (h.flags || []).map((f) => el("span", { class: "tag red", text: f })));
+    });
+    list.replaceChildren(list_(rows, "Nobody is quarantined."));
+    sync();
+  }
+  all.addEventListener("change", () => { for (const [id, box] of boxes) { box.checked = all.checked; all.checked ? picked.add(id) : picked.delete(id); } sync(); });
+  async function refresh(force) { const fresh = await api(url); if (working && !force) return; q = fresh; paint(); }
+  paint();
+  every(5000, () => refresh().catch(() => {}));
+
+  const pick = (key, label, items, none) => {
+    const node = autoSave(channelSelect(items, q.config[key], none, label), async (value) => { await post("/api/x/quarantine/config", { guild_id: gid, key, value }); });
+    if (key.endsWith("role")) for (const o of node.options) if (o.textContent.startsWith("Deleted channel")) o.textContent = "Deleted role (" + o.value + ")";
+    node.disabled = !canManage;
+    return node;
+  };
+  const config = panelBox(
+    setting("Alert channel", "Where the staff alert and its buttons are sent.", pick("alerts", "Alert channel", q.channels, "Action log channel")),
+    setting("Staff role", "Can use the alert buttons, and is pinged if Ping staff is on.", pick("staffrole", "Staff role", q.roles, "No staff role")),
+    setting("Quarantine channel", "The only channel held members can see.", pick("channel", "Quarantine channel", q.channels, "Jail channel")),
+    setting("Quarantine role", "Given to held members. It must have no permissions.", pick("role", "Quarantine role", q.roles, "Created automatically")),
+    setting("Member role", "Taken off while held and given back on release.", pick("memberrole", "Member role", q.roles, "Jail system member role")));
+
+  return section("Quarantine", "Members being held. Updates every 5 seconds.",
+    el("div", { class: "actions", style: "margin:.75rem 0" }, el("label", { style: "display:flex;gap:.5rem;align-items:center" }, all, "Select all"), count, release, kick, ban),
+    note, list, el("h3", { class: "group-title", text: "Quarantine settings" }), config);
+}
 
 /* ── Levels ── */
 VIEWS.levels = async () => {
